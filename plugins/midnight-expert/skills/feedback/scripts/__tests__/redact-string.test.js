@@ -23,6 +23,19 @@ describe('redact-string.js', () => {
     assert.ok(result.stdout.includes('[REDACTED-SECRET]'));
   });
 
+  it('redacts a BIP-39 mnemonic outside the a-words', () => {
+    const phrase = 'legal winner thank year wave sausage worth useful legal winner thank yellow';
+    const result = run(`${phrase}\n`);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, '[REDACTED-SEED-PHRASE]\n');
+  });
+
+  it('redacts a 64-char hex seed without a 0x prefix', () => {
+    const result = run('Seed: ddf6956160d0ad420b107e364b1c3d5942dea7d0755c91ace021dedaa751f9d6\n');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, 'Seed: [REDACTED-PRIVATE-KEY]\n');
+  });
+
   it('redacts an email address', () => {
     const result = run('Contact alice@example.com for help');
     assert.equal(result.status, 0);

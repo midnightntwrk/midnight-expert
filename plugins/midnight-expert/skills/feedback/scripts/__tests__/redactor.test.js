@@ -13,6 +13,7 @@ const {
   stripCodeBlocks,
   PRESETS
 } = await import(join(__dirname, '..', 'redactor.js'));
+const { BIP39_ENGLISH } = await import(join(__dirname, '..', 'bip39-english.js'));
 
 describe('redactor', () => {
   describe('redactPII', () => {
@@ -79,6 +80,83 @@ describe('redactor', () => {
       const result = redactSecrets(`Private key: ${hexKey}`);
       assert.ok(!result.includes(hexKey));
       assert.ok(result.includes('[REDACTED-PRIVATE-KEY]'));
+    });
+
+    describe('seed phrases (full BIP-39 wordlist)', () => {
+      // Official BIP-39 test vector: words from across the alphabet, not just "a".
+      const VECTOR = ['legal', 'winner', 'thank', 'year', 'wave', 'sausage',
+        'worth', 'useful', 'legal', 'winner', 'thank', 'yellow'];
+
+      const assertRedacted = (input) => {
+        const result = redactSecrets(input);
+        assert.ok(result.includes('[REDACTED-SEED-PHRASE]'), result);
+        assert.ok(!/sausage/i.test(result), result);
+      };
+
+      it('loads all 2048 words', () => {
+        assert.equal(BIP39_ENGLISH.length, 2048);
+        assert.equal(new Set(BIP39_ENGLISH).size, 2048);
+      });
+
+      it('redacts a space-separated phrase', () => assertRedacted(VECTOR.join(' ')));
+      it('redacts a capitalised phrase', () => assertRedacted('Legal ' + VECTOR.slice(1).join(' ')));
+      it('redacts an upper-case phrase', () => assertRedacted(VECTOR.join(' ').toUpperCase()));
+      it('redacts a comma-separated phrase', () => assertRedacted(VECTOR.join(', ')));
+      it('redacts a newline-separated phrase', () => assertRedacted(VECTOR.join('\n')));
+      it('redacts a JSON-escaped newline phrase', () => assertRedacted(VECTOR.join('\\n')));
+      it('redacts a numbered list', () =>
+        assertRedacted(VECTOR.map((w, i) => `${i + 1}. ${w}`).join('\n')));
+      it('redacts a JSON array', () => assertRedacted(JSON.stringify({ mnemonic: VECTOR })));
+      it('redacts a 24-word phrase', () => {
+        const result = redactSecrets(`${'zoo '.repeat(23)}vote`);
+        assert.equal(result, '[REDACTED-SEED-PHRASE]');
+      });
+
+      it('keeps surrounding text', () => {
+        const result = redactSecrets(`Seed is ${VECTOR.join(' ')}. Done.`);
+        assert.equal(result, 'Seed is [REDACTED-SEED-PHRASE]. Done.');
+      });
+
+      it('does not redact 11 wordlist words', () => {
+        const text = VECTOR.slice(0, 11).join(' ');
+        assert.equal(redactSecrets(text), text);
+      });
+
+      it('does not redact ordinary prose', () => {
+        const text = 'The build failed because the compiler version did not match the network.';
+        assert.equal(redactSecrets(text), text);
+      });
+    });
+
+    describe('hex keys and seeds', () => {
+      const HEX64 = 'ddf6956160d0ad420b107e364b1c3d5942dea7d0755c91ace021dedaa751f9d6';
+
+      it('redacts 64 hex chars without a 0x prefix', () => {
+        assert.equal(redactSecrets(`Seed: ${HEX64}`), 'Seed: [REDACTED-PRIVATE-KEY]');
+      });
+
+      it('redacts 64 hex chars with a 0x prefix', () => {
+        assert.equal(redactSecrets(`key=0x${HEX64}`), 'key=[REDACTED-PRIVATE-KEY]');
+      });
+
+      it('redacts 128 hex chars (a BIP-39 seed)', () => {
+        assert.equal(redactSecrets(HEX64 + HEX64), '[REDACTED-PRIVATE-KEY]');
+      });
+
+      it('does not redact a 40-char git SHA', () => {
+        const text = 'commit 5853df4a1b2c3d4e5f60718293a4b5c6d7e8f901';
+        assert.equal(redactSecrets(text), text);
+      });
+
+      it('does not redact 63 hex chars', () => {
+        const text = HEX64.slice(0, 63);
+        assert.equal(redactSecrets(text), text);
+      });
+    });
+
+    it('redacts Midnight shielded encryption secret keys (mn_shield-esk)', () => {
+      const esk = 'mn_shield-esk_preprod1qqqsdvh3q9tmyx3xdhknnxrxqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq';
+      assert.equal(redactSecrets(`esk: ${esk} end`), 'esk: [REDACTED-SECRET] end');
     });
 
     it('redacts .env style values', () => {
