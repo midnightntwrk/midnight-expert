@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The session-wide hooks stay quiet outside Midnight projects (no .compact
 # file within eight levels, no package.json within five naming
-# @midnight-ntwrk/*, no git remote naming midnight), so they don't add
-# context, run `compact check`, or scan the tree on unrelated work. The
+# @midnight-ntwrk/* or @midnightntwrk/*, no git remote naming midnight), so
+# they don't add context, run `compact check`, or scan the tree on unrelated
+# work. The
 # baseline is deferred, not empty: contracts that existed before the session
 # are never flagged, a contract the session writes is. A snapshot too big for
 # one command-line argument still works.
@@ -48,13 +49,27 @@ new_root; mkdir -p "$R/packages/apps/loan/contract"
 printf '{"dependencies":{"@midnight-ntwrk/compact-runtime":"0.21.0"}}' > "$R/packages/apps/loan/contract/package.json"
 chk_eq "Midnight package.json five levels down is Midnight" "yes" "$(is_midnight "$R")"
 
-new_root; mkdir -p "$R/.git"
-printf '[remote "origin"]\n\turl = https://github.com/midnightntwrk/midnight-docs.git\n' > "$R/.git/config"
+new_root; git init -q "$R"
+git -C "$R" remote add origin https://github.com/midnightntwrk/midnight-docs.git
+mkdir -p "$R/docs"; printf '# docs\n' > "$R/docs/index.md"
 chk_eq "git remote naming midnight is Midnight" "yes" "$(is_midnight "$R")"
+chk_eq "subdirectory of a midnight repo is Midnight" "yes" "$(is_midnight "$R/docs")"
+git -C "$R" -c user.name=t -c user.email=t@example.com add docs/index.md
+git -C "$R" -c user.name=t -c user.email=t@example.com commit -qm init
+git -C "$R" worktree add -q "$R-wt" 2>/dev/null; ROOTS+=("$R-wt")
+chk_eq "worktree of a midnight repo is Midnight" "yes" "$(is_midnight "$R-wt")"
+
+new_root; git init -q "$R"
+git -C "$R" remote add origin https://github.com/example/todo-app.git
+chk_eq "git remote not naming midnight is not Midnight" "no" "$(is_midnight "$R")"
 
 new_root; mkdir -p "$R/api"
 printf '{"dependencies":{"@midnight-ntwrk/midnight-js-contracts":"5.0.1"}}' > "$R/api/package.json"
 chk_eq "package.json naming @midnight-ntwrk/* is Midnight" "yes" "$(is_midnight "$R")"
+
+new_root; mkdir -p "$R/web"
+printf '{"dependencies":{"@midnightntwrk/wallet-sdk":"2.0.1"}}' > "$R/web/package.json"
+chk_eq "package.json naming only @midnightntwrk/* is Midnight" "yes" "$(is_midnight "$R")"
 
 new_root; printf '{"dependencies":{"react":"19.0.0"}}' > "$R/package.json"
 chk_eq "package.json without Midnight packages is not Midnight" "no" "$(is_midnight "$R")"
