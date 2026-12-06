@@ -19,8 +19,9 @@
 #   compact_is_midnight_project <project_root>
 #     Returns 0 (true) when project_root looks like Midnight work: a *.compact
 #     file within eight directory levels, a package.json within five levels
-#     that names an @midnight-ntwrk/* package, or a git remote naming
-#     "midnight" (docs and tooling repos). Hidden directories,
+#     that names an @midnight-ntwrk/* or @midnightntwrk/* package, or a git
+#     remote naming "midnight" (docs and tooling repos; asked of git, so
+#     worktrees and subdirectories count). Hidden directories,
 #     node_modules and common build/vendor directories are skipped and the
 #     search stops at the first hit, so it stays cheap in large non-Midnight
 #     trees. Empty or missing project_root, /, or the user's home
@@ -156,12 +157,14 @@ compact_is_midnight_project() {
   [ -n "$hit" ] && return 0
 
   while IFS= read -r -d '' f; do
-    grep -q '"@midnight-ntwrk/' "$f" 2>/dev/null && return 0
+    grep -qE '"@midnight-?ntwrk/' "$f" 2>/dev/null && return 0
   done < <(find "$root" -mindepth 1 -maxdepth 5 \
       \( -type d \( -name '.*' -o -name node_modules \) -prune \) \
       -o \( -type f -name package.json -print0 \) 2>/dev/null || true)
 
-  if [ -f "$root/.git/config" ] && grep -qi 'url = .*midnight' "$root/.git/config" 2>/dev/null; then
+  # Ask git, so worktrees (where .git is a file) and subdirectories count too.
+  # grep without -q: -q can close the pipe early and fail under pipefail.
+  if git -C "$root" config --get-regexp '^remote\..*\.url' 2>/dev/null | grep -i midnight >/dev/null; then
     return 0
   fi
 
