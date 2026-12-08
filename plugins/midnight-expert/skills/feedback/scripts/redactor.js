@@ -18,9 +18,9 @@ const MIN_SEED_WORDS = 12;
 // which are matched so they act as separators rather than gluing onto the next word.
 const SEED_TOKEN = /\\[nrt]|[A-Za-z]+/g;
 
-// What may sit between two words of one phrase: whitespace, list punctuation,
-// quotes, brackets, list numbering ("1." "2)") and escaped newlines/tabs.
-const SEED_SEPARATOR = /^(?:[\s\d,;:.'"`[\](){}|-]|\\[nrt])+$/;
+// What may sit between two words of one phrase: anything that isn't a letter (whitespace,
+// punctuation, quotes, list markers, JSON escapes like \" and \\n), or an escaped \n \r \t.
+const SEED_SEPARATOR = /^(?:[^A-Za-z]|\\[nrt])+$/;
 
 /**
  * Replace every run of MIN_SEED_WORDS or more BIP-39 words (case-insensitive,

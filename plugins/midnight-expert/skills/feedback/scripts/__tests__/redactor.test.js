@@ -107,6 +107,9 @@ describe('redactor', () => {
       it('redacts a numbered list', () =>
         assertRedacted(VECTOR.map((w, i) => `${i + 1}. ${w}`).join('\n')));
       it('redacts a JSON array', () => assertRedacted(JSON.stringify({ mnemonic: VECTOR })));
+      it('redacts a JSON array inside a raw JSONL string', () =>
+        assertRedacted(JSON.stringify({ content: JSON.stringify({ mnemonic: VECTOR }) })));
+      it('redacts a markdown bullet list', () => assertRedacted(VECTOR.map((w) => `* ${w}`).join('\n')));
       it('redacts a 24-word phrase', () => {
         const result = redactSecrets(`${'zoo '.repeat(23)}vote`);
         assert.equal(result, '[REDACTED-SEED-PHRASE]');
