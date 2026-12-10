@@ -211,14 +211,14 @@ This applies to all arithmetic operators. Subtraction can also fail at runtime i
 
 These words can't be used as names for constants, parameters, circuits, fields or types. Using one gives `parse error: found keyword "<word>" …`. Words marked † are reserved for future use, and their error adds `(which is reserved for future use)`.
 
-- **Declarations and modules:** `circuit`, `const`, `constructor`, `contract`, `enum`, `export`, `from`, `import`, `include`, `ledger`, `module`, `pragma`, `pure`, `sealed`, `struct`, `type`, `witness`
-- **Expressions and control flow:** `as`, `assert`, `default`, `disclose`, `else`, `false`, `fold`, `for`, `if`, `map`, `new`, `of`, `pad`, `prefix`, `return`, `slice`, `true`
+- **Declarations and modules:** `circuit`, `const`, `constructor`, `contract`, `enum`, `export`, `from`, `implements`, `import`, `include`, `ledger`, `module`, `pragma`, `pure`, `sealed`, `struct`, `type`, `witness`
+- **Expressions and control flow:** `as`, `assert`, `default`, `disclose`, `else`, `emit`, `false`, `fold`, `for`, `if`, `map`, `new`, `of`, `pad`, `prefix`, `return`, `slice`, `true`
 - **Built-in types:** `Boolean`, `Bytes`, `Field`, `Opaque`, `Uint`, `Vector`
-- **Reserved for future use (†):** `await`, `break`, `case`, `catch`, `class`, `continue`, `debugger`, `delete`, `do`, `extends`, `finally`, `function`, `in`, `instanceof`, `interface`, `let`, `null`, `package`, `private`, `protected`, `public`, `static`, `super`, `switch`, `this`, `throw`, `try`, `typeof`, `var`, `void`, `while`, `with`, `yield`
+- **Reserved for future use (†):** `arguments`, `await`, `break`, `case`, `catch`, `class`, `continue`, `debugger`, `delete`, `do`, `eval`, `event`, `extends`, `finally`, `function`, `in`, `instanceof`, `interface`, `let`, `null`, `package`, `private`, `protected`, `public`, `static`, `super`, `switch`, `this`, `throw`, `try`, `typeof`, `var`, `void`, `while`, `with`, `yield`
 
 Common traps for agents and TypeScript developers: `from`/`to` in transfers (`to` is allowed, `from` isn't), `type` for a kind field, `map` or `slice` as a local name, and `default` or `new` in setters. Ledger type names (`Counter`, `Map`, `Set`, `MerkleTree`) and `async`/`undefined` are not keywords.
 
-> Verified 2026-11-05 with Compact compiler 0.36.0 (language 0.28.0) by compiling `const <word> = 1;` for each word. The list covers the words tested, not every keyword in the grammar.
+> Verified 2026-11-05 with Compact compiler 0.36.0 (language 0.28.0) by compiling `const <word> = 1;` for each word. A reviewer confirmed it matches the keyword table in `compiler/parser.ss` (same list in 0.37.0), and that on 0.31.1 `emit`, `event`, `eval` and `arguments` are not keywords and `implements` is reserved for future use.
 
 ## Wrong-to-Correct Syntax Quick Reference
 
