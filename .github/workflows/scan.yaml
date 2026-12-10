@@ -27,4 +27,4 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  #v7.0.1
 
       - name: Scan code
-        uses: midnightntwrk/upload-sarif-github-action@d3d5c927de6f373e7326a563f5d477eece7e58cc
+        uses: midnightntwrk/upload-sarif-github-action@e99c50a126e8b22aa97091a36ba346769b85cd07
