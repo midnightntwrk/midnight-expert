@@ -156,11 +156,14 @@ compact_is_midnight_project() {
       -o \( -type f -name '*.compact' -print -quit \) 2>/dev/null || true)
   [ -n "$hit" ] && return 0
 
-  while IFS= read -r -d '' f; do
-    grep -qE '"@midnight-?ntwrk/' "$f" 2>/dev/null && return 0
-  done < <(find "$root" -mindepth 1 -maxdepth 5 \
+  # One grep over all the package.json files, not one per file: Stop runs this
+  # every turn, and a grep per file took seconds in a repo with thousands of them.
+  # No xargs -r: BSD xargs runs nothing on empty input, and GNU's single grep finds nothing.
+  hit=$(find "$root" -mindepth 1 -maxdepth 5 \
       \( -type d \( -name '.*' -o -name node_modules \) -prune \) \
-      -o \( -type f -name package.json -print0 \) 2>/dev/null || true)
+      -o \( -type f -name package.json -print0 \) 2>/dev/null \
+    | xargs -0 grep -lE '"@midnight-?ntwrk/' 2>/dev/null | head -n 1 || true)
+  [ -n "$hit" ] && return 0
 
   # Ask git, so worktrees (where .git is a file) and subdirectories count too.
   # grep without -q: -q can close the pipe early and fail under pipefail.
