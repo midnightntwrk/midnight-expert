@@ -1,0 +1,152 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Midnight Expert installer
+# https://github.com/midnightntwrk/midnight-expert
+#
+# Usage:
+#   curl -fsSL https://raw.githubusercontent.com/midnightntwrk/midnight-expert/stable/scripts/install.sh | bash
+#
+# Registers the midnight-expert marketplace from the `stable` branch and installs
+# every plugin for your user. Set MIDNIGHT_EXPERT_REF=main to follow `main` instead.
+# It only runs `claude plugin` commands: it reads your marketplace list, and it never
+# removes a marketplace or changes anything else.
+
+REPO="midnightntwrk/midnight-expert"
+REF="${MIDNIGHT_EXPERT_REF:-stable}"
+MARKETPLACE="midnight-expert"
+SOURCE="${REPO}#${REF}"
+GITHUB_URL="https://github.com/${REPO}"
+
+GREEN='\033[0;32m'
+DIM='\033[2m'
+BOLD='\033[1m'
+RESET='\033[0m'
+RED='\033[0;31m'
+YELLOW='\033[0;33m'
+
+info()  { printf "${GREEN}>>>${RESET} %s\n" "$1"; }
+warn()  { printf "${YELLOW}>>>${RESET} %s\n" "$1"; }
+error() { printf "${RED}>>>${RESET} %s\n" "$1"; }
+dim()   { printf "${DIM}    %s${RESET}\n" "$1"; }
+
+# ---------------------------------------------------------------------------
+# Pre-flight checks
+# ---------------------------------------------------------------------------
+
+info "Midnight Expert installer"
+dim "$GITHUB_URL ($REF)"
+echo ""
+
+if ! command -v claude &>/dev/null; then
+  error "Claude Code is not installed."
+  dim "Install it from: https://docs.anthropic.com/en/docs/claude-code"
+  exit 1
+fi
+
+if ! command -v node &>/dev/null; then
+  error "Node.js is not installed."
+  dim "Install it from: https://nodejs.org"
+  exit 1
+fi
+
+info "Prerequisites OK (claude, node)"
+echo ""
+
+# ---------------------------------------------------------------------------
+# Marketplace
+# ---------------------------------------------------------------------------
+
+# Where the existing midnight-expert marketplace points, if there is one:
+# "none", "repo:<owner/repo>#<ref>", or "other:<url or path>".
+existing=$(claude plugin marketplace list --json 2>/dev/null | node -e '
+  let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+    let list = []; try { list = JSON.parse(s); } catch {}
+    const m = (Array.isArray(list) ? list : []).find((x) => x.name === process.argv[1]);
+    if (!m) return console.log("none");
+    if (m.repo) return console.log(`repo:${m.repo}#${m.ref || ""}`);
+    console.log(`other:${m.url || m.path || m.source || "unknown"}`);
+  });' "$MARKETPLACE" || echo "none")
+
+case "$existing" in
+  none)
+    info "Adding marketplace..."
+    dim "claude plugin marketplace add $SOURCE"
+    if ! claude plugin marketplace add "$SOURCE"; then
+      error "Could not add the marketplace."
+      exit 1
+    fi
+    ;;
+  "repo:${REPO}#${REF}")
+    info "Marketplace already added from $SOURCE"
+    ;;
+  *)
+    error "A '$MARKETPLACE' marketplace is already registered from another source: ${existing#*:}"
+    dim "Installs from https://midnightntwrk.expert no longer get updates. To move to $SOURCE:"
+    dim "  1. Note which plugins you use: claude plugin list"
+    dim "  2. claude plugin marketplace remove $MARKETPLACE"
+    dim "     (this uninstalls its plugins and deletes their saved settings)"
+    dim "  3. Run this installer again."
+    exit 1
+    ;;
+esac
+echo ""
+
+# ---------------------------------------------------------------------------
+# Install plugins
+# ---------------------------------------------------------------------------
+
+PLUGINS=(
+  midnight-expert
+  compact-core
+  compact-examples
+  core-concepts
+  midnight-plugin-utils
+  midnight-tooling
+  midnight-verify
+  midnight-cq
+  midnight-wallet
+  midnight-fact-check
+  compact-cli-dev
+  midnight-dapp-dev
+  midnight-status-codes
+  proof-server
+  midnight-indexer
+  midnight-node
+)
+
+info "Installing ${#PLUGINS[@]} plugins for your user..."
+echo ""
+
+failed=0
+for plugin in "${PLUGINS[@]}"; do
+  printf "  Installing ${BOLD}%s${RESET}... " "$plugin"
+  if out=$(claude plugin install --scope user "${plugin}@${MARKETPLACE}" 2>&1); then
+    printf "${GREEN}done${RESET}\n"
+  else
+    printf "${YELLOW}failed${RESET}\n"
+    dim "$(printf '%s' "$out" | tail -1)"
+    failed=$((failed + 1))
+  fi
+done
+echo ""
+
+# ---------------------------------------------------------------------------
+# Done
+# ---------------------------------------------------------------------------
+
+if [ "$failed" -gt 0 ]; then
+  warn "$failed plugin(s) didn't install. Run this installer again, or install them one by one with:"
+  dim "claude plugin install --scope user <plugin>@${MARKETPLACE}"
+else
+  info "Installation complete!"
+fi
+echo ""
+
+printf "  ${BOLD}1.${RESET} Restart Claude Code (or run ${GREEN}/reload-plugins${RESET} in a running session)\n"
+printf "  ${BOLD}2.${RESET} Run ${GREEN}/midnight-expert:doctor${RESET} to check your setup\n"
+printf "  ${BOLD}3.${RESET} To pick up new versions later: ${GREEN}claude plugin marketplace update ${MARKETPLACE}${RESET}\n"
+printf "\n"
+dim "Marketplace: $SOURCE"
+dim "GitHub: $GITHUB_URL"
+printf "\n"
