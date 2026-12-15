@@ -57,16 +57,19 @@ echo ""
 # Marketplace
 # ---------------------------------------------------------------------------
 
-# Where the existing midnight-expert marketplace points, if there is one:
-# "none", "repo:<owner/repo>#<ref>", or "other:<url or path>".
-existing=$(claude plugin marketplace list --json 2>/dev/null | node -e '
+# Where the existing midnight-expert marketplace points: "none", "repo:<owner/repo>#<ref>"
+# or "other:<url or path>". If the list command fails (an older Claude Code without
+# --json, for example), carry on as "none": `marketplace add` then reports any clash.
+list_json=$(claude plugin marketplace list --json 2>/dev/null) || list_json=""
+existing=$(printf '%s' "$list_json" | node -e '
   let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
     let list = []; try { list = JSON.parse(s); } catch {}
     const m = (Array.isArray(list) ? list : []).find((x) => x.name === process.argv[1]);
     if (!m) return console.log("none");
     if (m.repo) return console.log(`repo:${m.repo}#${m.ref || ""}`);
     console.log(`other:${m.url || m.path || m.source || "unknown"}`);
-  });' "$MARKETPLACE" || echo "none")
+  });' "$MARKETPLACE" 2>/dev/null) || existing=""
+[ -n "$existing" ] || existing="none"
 
 case "$existing" in
   none)
@@ -74,19 +77,31 @@ case "$existing" in
     dim "claude plugin marketplace add $SOURCE"
     if ! claude plugin marketplace add "$SOURCE"; then
       error "Could not add the marketplace."
+      dim "If a '$MARKETPLACE' marketplace is already registered, check where from with: claude plugin marketplace list"
       exit 1
     fi
     ;;
-  "repo:${REPO}#${REF}")
-    info "Marketplace already added from $SOURCE"
+  "repo:${REPO}#"*)
+    current_ref="${existing##*#}"
+    info "Marketplace already added from ${REPO} (${current_ref:-default branch})"
+    if [ "${current_ref:-main}" != "$REF" ]; then
+      dim "It follows ${current_ref:-main}, not ${REF}. That's fine; keep it, or switch later by"
+      dim "removing and re-adding it (removing uninstalls its plugins and their settings)."
+    fi
     ;;
-  *)
-    error "A '$MARKETPLACE' marketplace is already registered from another source: ${existing#*:}"
-    dim "Installs from https://midnightntwrk.expert no longer get updates. To move to $SOURCE:"
+  *midnightntwrk.expert*)
+    error "The '$MARKETPLACE' marketplace is registered from https://midnightntwrk.expert, which no longer gets updates."
+    dim "To move to $SOURCE:"
     dim "  1. Note which plugins you use: claude plugin list"
     dim "  2. claude plugin marketplace remove $MARKETPLACE"
     dim "     (this uninstalls its plugins and deletes their saved settings)"
     dim "  3. Run this installer again."
+    exit 1
+    ;;
+  *)
+    error "A '$MARKETPLACE' marketplace is already registered from somewhere else: ${existing#*:}"
+    dim "This installer won't replace it. To use $SOURCE, remove it first with"
+    dim "claude plugin marketplace remove $MARKETPLACE (this uninstalls its plugins and their settings)."
     exit 1
     ;;
 esac

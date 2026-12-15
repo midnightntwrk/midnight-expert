@@ -5,8 +5,10 @@ name: Promote stable
 # It only fast-forwards and never commits. Logic: scripts/ci/promote-stable.sh.
 #
 # The ref is moved with a GitHub App token, so the ruleset on `stable` can allow
-# only that app. Needs the repository variable STABLE_APP_CLIENT_ID and the
-# secret STABLE_APP_PRIVATE_KEY.
+# only that app. The app's STABLE_APP_CLIENT_ID (variable) and STABLE_APP_PRIVATE_KEY
+# (secret) live in the `stable-promotion` environment, whose deployment branches are
+# limited to main, and the job only runs on main. A workflow run from any other
+# branch can't get the token.
 
 on:
   schedule:
@@ -33,12 +35,16 @@ concurrency:
 
 jobs:
   promote:
+    if: github.ref == 'refs/heads/main'
+    environment: stable-promotion
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
+          fetch-depth: 0
           persist-credentials: false
 
       - name: Get a token for the stable branch app
