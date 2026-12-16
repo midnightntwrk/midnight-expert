@@ -36,6 +36,13 @@ describe('redact-string.js', () => {
     assert.equal(result.stdout, 'Seed: [REDACTED-PRIVATE-KEY]\n');
   });
 
+  it('keeps a labelled contract address and redacts the seed next to it', () => {
+    const hex = 'ddf6956160d0ad420b107e364b1c3d5942dea7d0755c91ace021dedaa751f9d6';
+    const result = run(`Contract address: ${hex}\nSeed: ${hex}\n`);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(result.stdout, `Contract address: ${hex}\nSeed: [REDACTED-PRIVATE-KEY]\n`);
+  });
+
   it('redacts an email address', () => {
     const result = run('Contact alice@example.com for help');
     assert.equal(result.status, 0);

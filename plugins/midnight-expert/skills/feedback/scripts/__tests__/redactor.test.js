@@ -162,6 +162,74 @@ describe('redactor', () => {
       assert.equal(redactSecrets(`esk: ${esk} end`), 'esk: [REDACTED-SECRET] end');
     });
 
+    describe('secrets after a JSON escape (raw session JSONL)', () => {
+      const SECRETS = {
+        'mn_shield-esk key': 'mn_shield-esk_preprod1qqqsdvh3q9tmyx3xdhknnxrxqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq',
+        'hex seed': 'ddf6956160d0ad420b107e364b1c3d5942dea7d0755c91ace021dedaa751f9d6',
+        'OpenAI key': 'sk-' + 'abc123def456',
+        'GitHub token': 'ghp_' + 'a1B2c3D4'.repeat(4),
+        'AWS key ID': 'AKIA' + 'ABCDEFGH12345678',
+        'bearer token': 'Bearer ' + 'abc.def.ghi',
+        'JWT': 'eyJ' + 'abc.def.ghi',
+        'connection string': 'postgres://' + 'user:pass@host:5432/db',
+        'KEY=value': 'API_KEY=' + 'hunter2hunter2'
+      };
+
+      for (const [name, secret] of Object.entries(SECRETS)) {
+        for (const [label, sep] of [['\\n', '\n'], ['\\t', '\t']]) {
+          it(`redacts a ${name} after ${label}`, () => {
+            const once = JSON.stringify({ content: `value:${sep}${secret}` });
+            const twice = JSON.stringify({ content: once });
+            const leaked = secret.replace(/^(?:API_KEY=|Bearer )/, '');
+            for (const input of [once, twice]) {
+              const result = redactSecrets(input);
+              assert.ok(result.includes('[REDACTED-'), result);
+              assert.ok(!result.includes(leaked), result);
+            }
+          });
+        }
+      }
+
+      it('does not redact sk- in the middle of a word', () => {
+        const text = 'see task-scheduler and disk-usage-report';
+        assert.equal(redactSecrets(text), text);
+      });
+    });
+
+    describe('labelled contract addresses and transaction hashes', () => {
+      const HEX64 = 'ddf6956160d0ad420b107e364b1c3d5942dea7d0755c91ace021dedaa751f9d6';
+      const json = JSON.stringify({ contractAddress: HEX64, txHash: HEX64 });
+
+      for (const text of [
+        `Contract address: ${HEX64}`,
+        `**Contract address:** \`${HEX64}\``,
+        `contract_address=${HEX64}`,
+        `txHash=0x${HEX64}`,
+        `tx id ${HEX64}`,
+        `Transaction hash: ${HEX64}`,
+        json,
+        JSON.stringify({ content: json }),
+        JSON.stringify({ content: `deployed\ntxId: ${HEX64}` })
+      ]) {
+        it(`keeps ${text.replaceAll(HEX64, '<hex>')}`, () => assert.equal(redactSecrets(text), text));
+      }
+
+      for (const text of [
+        `seed: ${HEX64}`,
+        `address: ${HEX64}`,
+        `hash: ${HEX64}`,
+        `contract address seed: ${HEX64}`,
+        `contract address:\n${HEX64}`,
+        JSON.stringify({ content: `contract address:\n${HEX64}` }),
+        `contract address: ${HEX64}${HEX64}`,
+        `contract address: ${HEX64} ${HEX64.replace('d', 'e')}`
+      ]) {
+        it(`redacts ${JSON.stringify(text.replaceAll(HEX64, '<hex>'))}`, () => {
+          assert.ok(redactSecrets(text).includes('[REDACTED-PRIVATE-KEY]'));
+        });
+      }
+    });
+
     it('redacts .env style values', () => {
       const result = redactSecrets('DATABASE_URL=postgres://user:pass@host:5432/db');
       assert.ok(!result.includes('postgres://'));

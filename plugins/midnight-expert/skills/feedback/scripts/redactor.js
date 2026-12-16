@@ -69,6 +69,22 @@ function redactSeedPhrases(text) {
   return out;
 }
 
+// ── Secret boundaries and hex labels ──────────────────────────────────────────
+
+// Where a secret may start: a word boundary, or right after a JSON escape. In a raw
+// session log a secret on its own line reads "\nsk-...", and \b sees no boundary there.
+const START = String.raw`(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))`;
+
+const secretPattern = (body, flags = 'g') => new RegExp(START + body, flags);
+
+// 64+ hex characters, with an optional 0x prefix and an optional label in front of it.
+// The label must sit directly before the value, on the same line.
+const LABELLED_HEX = new RegExp(
+  String.raw`(${START}(?:contract[ _-]?address|(?:tx|transaction)[ _-]?(?:hash|id))[ \t"'\x60*:=\\]{1,12})?` +
+    '(?<![0-9a-f])(?:0x)?([0-9a-f]{64,})(?![0-9a-f])',
+  'gi'
+);
+
 // ── Individual transform functions ────────────────────────────────────────────
 
 /**
@@ -123,40 +139,44 @@ export function redactSecrets(text) {
   let out = text;
 
   // Hex keys and seeds: 64+ hex characters, with or without a 0x prefix.
-  // Also catches SHA-256 digests and tx hashes; over-redaction is acceptable.
+  // A 64-char value labelled as a contract address or a transaction hash/ID is kept, since
+  // it's often the main clue in a bug report. Unlabelled ones, and SHA-256 digests, can't be
+  // told apart from a seed and are redacted; over-redaction is acceptable.
   // Git commit SHAs (40 chars) are unaffected.
-  out = out.replace(/(?<![0-9a-fA-F])(?:0x)?[0-9a-fA-F]{64,}(?![0-9a-fA-F])/g, '[REDACTED-PRIVATE-KEY]');
+  out = out.replace(LABELLED_HEX, (match, label = '', hex) =>
+    label && hex.length === 64 ? match : `${label}[REDACTED-PRIVATE-KEY]`
+  );
 
   // Midnight shielded encryption secret keys: Bech32m, mn_shield-esk[_<network>]1<data>
   // (see ShieldedEncryptionSecretKey in midnight-wallet packages/address-format).
-  out = out.replace(/\bmn_shield-esk[a-z0-9_-]*1[02-9ac-hj-np-z]{6,}/gi, '[REDACTED-SECRET]');
+  out = out.replace(/mn_shield-esk[a-z0-9_-]*1[02-9ac-hj-np-z]{6,}/gi, '[REDACTED-SECRET]');
 
   // BIP-39 seed phrases: 12+ consecutive wordlist words
   out = redactSeedPhrases(out);
 
   // OpenAI API keys: sk- followed by alphanumeric and hyphens (6+ chars)
   // Real keys are much longer but we match shorter test fixtures too
-  out = out.replace(/\bsk-[A-Za-z0-9\-_]{6,}/g, '[REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`sk-[A-Za-z0-9\-_]{6,}`), '[REDACTED-SECRET]');
 
   // GitHub tokens: ghp_, ghs_, gho_, ghu_, ghr_ prefixed tokens
-  out = out.replace(/\bgh[pshour]_[A-Za-z0-9]{20,}/g, '[REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`gh[pshour]_[A-Za-z0-9]{20,}`), '[REDACTED-SECRET]');
 
   // AWS access key IDs: AKIA followed by 16 uppercase alphanumeric
-  out = out.replace(/\bAKIA[A-Z0-9]{16}\b/g, '[REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`AKIA[A-Z0-9]{16}\b`), '[REDACTED-SECRET]');
 
   // Bearer tokens (JWT-style: three base64url segments separated by dots)
-  out = out.replace(/\bBearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, 'Bearer [REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+`), 'Bearer [REDACTED-SECRET]');
 
   // Generic JWT tokens not preceded by "Bearer " (eyJ header)
-  out = out.replace(/\beyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, '[REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`eyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+`), '[REDACTED-SECRET]');
 
   // Connection strings / URLs with credentials: proto://user:pass@host
-  out = out.replace(/\b(?:postgres|postgresql|mysql|mongodb|redis|amqp|ftp|sftp|smtp):\/\/[^\s"'`<>]*/gi, '[REDACTED-SECRET]');
+  out = out.replace(secretPattern(String.raw`(?:postgres|postgresql|mysql|mongodb|redis|amqp|ftp|sftp|smtp)://[^\s"'\x60<>]*`, 'gi'), '[REDACTED-SECRET]');
 
   // .env-style assignments: KEY=value (value is non-trivially sensitive)
   // Match patterns like DATABASE_URL=..., SECRET_KEY=..., PASSWORD=..., TOKEN=..., etc.
   out = out.replace(
-    /\b(DATABASE_URL|SECRET(?:_KEY)?|PASSWORD|PASSWD|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY|AUTH_(?:TOKEN|SECRET)|ENCRYPTION_KEY|SIGNING_KEY|WEBHOOK_SECRET|JWT_SECRET|OAUTH_(?:TOKEN|SECRET)|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID)=\S+/gi,
+    secretPattern(String.raw`(DATABASE_URL|SECRET(?:_KEY)?|PASSWORD|PASSWD|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY|AUTH_(?:TOKEN|SECRET)|ENCRYPTION_KEY|SIGNING_KEY|WEBHOOK_SECRET|JWT_SECRET|OAUTH_(?:TOKEN|SECRET)|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID)=\S+`, 'gi'),
     (_, key) => `${key}=[REDACTED-SECRET]`
   );
 
