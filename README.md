@@ -72,7 +72,14 @@ claude plugin install --scope user midnight-expert@midnight-expert
 > [!TIP]
 > The `stable` branch follows `main` **4 days after a change is merged**, once its checks pass. The delay gives the community time for public testing and feedback. If you'd rather live on the bleeding edge, use `midnightntwrk/midnight-expert` (the `main` branch) as your marketplace address instead of `midnightntwrk/midnight-expert#stable`.
 >
-> Claude Code doesn't update third-party marketplaces on its own by default. To pick up new versions, run `claude plugin marketplace update midnight-expert`, or turn on auto-update for the marketplace in `/plugin`.
+> Claude Code doesn't update third-party marketplaces on its own by default. To pick up new versions, run these in order. The first refreshes the catalog, and the second updates one plugin, so run it once for each plugin you use:
+>
+> ```bash
+> claude plugin marketplace update midnight-expert
+> claude plugin update --scope user compact-core@midnight-expert
+> ```
+>
+> Running the installer again does both for every plugin it installs. You can also turn on auto-update for the marketplace in `/plugin`.
 
 ### Migrating from midnightntwrk.expert
 

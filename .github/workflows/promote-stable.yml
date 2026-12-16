@@ -54,6 +54,9 @@ jobs:
           client-id: ${{ vars.STABLE_APP_CLIENT_ID }}
           private-key: ${{ secrets.STABLE_APP_PRIVATE_KEY }}
           permission-contents: write
+          # main often changes .github/workflows, and GitHub refuses to move a branch
+          # to such a commit with an app token that lacks workflows: write.
+          permission-workflows: write
 
       - name: Promote
         env:

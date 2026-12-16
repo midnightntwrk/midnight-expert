@@ -88,6 +88,10 @@ case "$existing" in
       dim "It follows ${current_ref:-main}, not ${REF}. That's fine; keep it, or switch later by"
       dim "removing and re-adding it (removing uninstalls its plugins and their settings)."
     fi
+    info "Refreshing the marketplace catalog..."
+    if ! claude plugin marketplace update "$MARKETPLACE" >/dev/null 2>&1; then
+      warn "Could not refresh the catalog, so updates may be missed. Try: claude plugin marketplace update $MARKETPLACE"
+    fi
     ;;
   *midnightntwrk.expert*)
     error "The '$MARKETPLACE' marketplace is registered from https://midnightntwrk.expert, which no longer gets updates."
@@ -130,18 +134,45 @@ PLUGINS=(
   midnight-node
 )
 
-info "Installing ${#PLUGINS[@]} plugins for your user..."
+# Plugins already installed for the user from this marketplace. `plugin install` leaves
+# those alone, so they go through `plugin update` instead.
+installed=$(claude plugin list --json 2>/dev/null | node -e '
+  let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+    let list = []; try { list = JSON.parse(s); } catch {}
+    for (const p of Array.isArray(list) ? list : [])
+      if (p.scope === "user" && String(p.id).endsWith("@" + process.argv[1])) console.log(p.id.split("@")[0]);
+  });' "$MARKETPLACE" 2>/dev/null) || installed=""
+
+info "Installing or updating ${#PLUGINS[@]} plugins for your user..."
 echo ""
 
 failed=0
 for plugin in "${PLUGINS[@]}"; do
-  printf "  Installing ${BOLD}%s${RESET}... " "$plugin"
-  if out=$(claude plugin install --scope user "${plugin}@${MARKETPLACE}" 2>&1); then
-    printf "${GREEN}done${RESET}\n"
+  if grep -qx "$plugin" <<< "$installed"; then
+    printf "  Updating ${BOLD}%s${RESET}... " "$plugin"
+    if out=$(claude plugin update --scope user --json "${plugin}@${MARKETPLACE}" 2>&1); then
+      result=$(printf '%s' "$out" | node -e '
+        let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => {
+          let r = {}; try { r = JSON.parse(s.trim().split("\n").pop()); } catch {}
+          if (r.updateOutcome === "up_to_date") console.log(`up to date (${r.newVersion})`);
+          else if (r.oldVersion && r.newVersion && r.oldVersion !== r.newVersion) console.log(`updated ${r.oldVersion} -> ${r.newVersion}`);
+          else console.log("done");
+        });' 2>/dev/null) || result="done"
+      printf "${GREEN}%s${RESET}\n" "$result"
+    else
+      printf "${YELLOW}failed${RESET}\n"
+      dim "$(printf '%s' "$out" | tail -1)"
+      failed=$((failed + 1))
+    fi
   else
-    printf "${YELLOW}failed${RESET}\n"
-    dim "$(printf '%s' "$out" | tail -1)"
-    failed=$((failed + 1))
+    printf "  Installing ${BOLD}%s${RESET}... " "$plugin"
+    if out=$(claude plugin install --scope user "${plugin}@${MARKETPLACE}" 2>&1); then
+      printf "${GREEN}installed${RESET}\n"
+    else
+      printf "${YELLOW}failed${RESET}\n"
+      dim "$(printf '%s' "$out" | tail -1)"
+      failed=$((failed + 1))
+    fi
   fi
 done
 echo ""
@@ -151,7 +182,7 @@ echo ""
 # ---------------------------------------------------------------------------
 
 if [ "$failed" -gt 0 ]; then
-  warn "$failed plugin(s) didn't install. Run this installer again, or install them one by one with:"
+  warn "$failed plugin(s) didn't install or update. Run this installer again, or install them one by one with:"
   dim "claude plugin install --scope user <plugin>@${MARKETPLACE}"
 else
   info "Installation complete!"
@@ -160,7 +191,9 @@ echo ""
 
 printf "  ${BOLD}1.${RESET} Restart Claude Code (or run ${GREEN}/reload-plugins${RESET} in a running session)\n"
 printf "  ${BOLD}2.${RESET} Run ${GREEN}/midnight-expert:doctor${RESET} to check your setup\n"
-printf "  ${BOLD}3.${RESET} To pick up new versions later: ${GREEN}claude plugin marketplace update ${MARKETPLACE}${RESET}\n"
+printf "  ${BOLD}3.${RESET} To pick up new versions later, run this installer again, or run\n"
+printf "     ${GREEN}claude plugin marketplace update ${MARKETPLACE}${RESET} and then, for each plugin,\n"
+printf "     ${GREEN}claude plugin update --scope user <plugin>@${MARKETPLACE}${RESET}\n"
 printf "\n"
 dim "Marketplace: $SOURCE"
 dim "GitHub: $GITHUB_URL"
