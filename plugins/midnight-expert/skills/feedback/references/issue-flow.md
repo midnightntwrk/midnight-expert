@@ -84,7 +84,7 @@ export GIT_USER_NAME GIT_USER_EMAIL PROJECT_ROOT
 
 # For each card, write its raw content to a temp file, then pipe via stdin:
 RAW_PATH="$(mktemp)"
-cat > "$RAW_PATH" <<RAW_EOF
+cat > "$RAW_PATH" <<'RAW_EOF'
 <card raw content here>
 RAW_EOF
 
