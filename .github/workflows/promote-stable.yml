@@ -1,0 +1,67 @@
+name: Promote stable
+
+# Moves the `stable` branch, which users install from (midnightntwrk/midnight-expert#stable),
+# to the newest commit on main that is at least 4 days old and passed Validate Plugins.
+# It only fast-forwards and never commits. Logic: scripts/ci/promote-stable.sh.
+#
+# The ref is moved with a GitHub App token, so the ruleset on `stable` can allow
+# only that app. The app's STABLE_APP_CLIENT_ID (variable) and STABLE_APP_PRIVATE_KEY
+# (secret) live in the `stable-promotion` environment, whose deployment branches are
+# limited to main, and the job only runs on main. A workflow run from any other
+# branch can't get the token.
+
+on:
+  schedule:
+    - cron: '17 6 * * *' # daily, 06:17 UTC
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: 'Promote this main commit now (hotfix, skips the soak). Leave empty for the normal soak rule.'
+        required: false
+        default: ''
+        type: string
+      dry_run:
+        description: 'Report the candidate and version changes without moving stable'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: promote-stable
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    if: github.ref == 'refs/heads/main'
+    environment: stable-promotion
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get a token for the stable branch app
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.STABLE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.STABLE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          # main often changes .github/workflows, and GitHub refuses to move a branch
+          # to such a commit with an app token that lacks workflows: write.
+          permission-workflows: write
+
+      - name: Promote
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          SHA: ${{ inputs.sha }}
+          DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+          SOAK_DAYS: '4'
+        run: bash scripts/ci/promote-stable.sh

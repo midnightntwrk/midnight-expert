@@ -39,6 +39,45 @@ fi
 
 fail=0
 
+# Where the midnight-expert marketplace is registered from. Installs from the old
+# https://midnightntwrk.expert site no longer get updates; the repo's stable branch replaces it.
+KNOWN_MARKETPLACES="$HOME/.claude/plugins/known_marketplaces.json"
+if [ -f "$KNOWN_MARKETPLACES" ]; then
+  source_desc=""
+  if command -v python3 >/dev/null 2>&1; then
+    source_desc="$(python3 -c "
+import json
+with open('$KNOWN_MARKETPLACES') as f:
+    data = json.load(f)
+src = (data.get('$MARKETPLACE') or {}).get('source') or {}
+if not src:
+    print('none')
+elif src.get('repo'):
+    print('repo:' + src['repo'] + '#' + (src.get('ref') or ''))
+else:
+    print('other:' + (src.get('url') or src.get('path') or str(src.get('source', ''))))
+" 2>/dev/null)" || source_desc=""
+  elif grep -q 'midnightntwrk\.expert' "$KNOWN_MARKETPLACES" 2>/dev/null; then
+    source_desc="other:https://midnightntwrk.expert"
+  fi
+
+  case "$source_desc" in
+    *midnightntwrk.expert*)
+      emit "Marketplace source" "warn" "registered from https://midnightntwrk.expert, which no longer gets updates; move to midnightntwrk/midnight-expert#stable (see the fix table)"
+      fail=1
+      ;;
+    "repo:midnightntwrk/midnight-expert#stable")
+      emit "Marketplace source" "pass" "midnightntwrk/midnight-expert#stable"
+      ;;
+    "repo:midnightntwrk/midnight-expert#"*)
+      emit "Marketplace source" "info" "midnightntwrk/midnight-expert#${source_desc##*#} (not stable: you get changes as soon as they merge)"
+      ;;
+    other:*|repo:*)
+      emit "Marketplace source" "info" "registered from ${source_desc#*:}"
+      ;;
+  esac
+fi
+
 for plugin in "${PLUGINS[@]}"; do
   key="${plugin}@${MARKETPLACE}"
 

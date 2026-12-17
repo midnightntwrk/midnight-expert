@@ -9,6 +9,9 @@ Reference for resolving issues found by midnight-expert:doctor. Each section map
 - Installing missing CLI tools
 - Initiating `gh auth login` (still interactive)
 
+### Never applied, even with --auto-fix
+- Moving the marketplace off https://midnightntwrk.expert: give the user the steps from the Plugin Issues table
+
 ### Always prompts (even with --auto-fix)
 - Installing or enabling individual plugins (these are user-curated)
 - Upgrading outdated CLI tools
@@ -31,8 +34,9 @@ Plugin not-installed and not-enabled rows are emitted as **info** — install on
 
 | Issue | Fix |
 |-------|-----|
-| midnight-expert marketplace not installed | `claude plugin install-marketplace midnightntwrk/midnight-expert` |
-| agent-foundry marketplace not installed | `claude plugin install-marketplace aaronbassett/agent-foundry` |
+| midnight-expert marketplace not installed | `claude plugin marketplace add midnightntwrk/midnight-expert#stable` |
+| Marketplace source: registered from https://midnightntwrk.expert (warn) | Not auto-fixable, even with --auto-fix: removing the marketplace uninstalls its plugins (this one included) and deletes their saved settings, so give the user these steps to run in a terminal. The site no longer gets updates. Note your plugins with `claude plugin list`, then `claude plugin marketplace remove midnight-expert` (this uninstalls its plugins and deletes their saved settings), `claude plugin marketplace add midnightntwrk/midnight-expert#stable`, and reinstall each plugin with `claude plugin install --scope user <name>@midnight-expert` |
+| agent-foundry marketplace not installed | `claude plugin marketplace add aaronbassett/agent-foundry` |
 | Plugin not installed (info) | Install with `claude plugin install <name>` if the plugin is needed for your work |
 | Plugin installed but not enabled (info) | `claude plugin enable <name>` |
 
