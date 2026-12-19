@@ -19,9 +19,9 @@ The ledger itself never restricted deployers. A node operator can still reject d
 
 ## Compile with the compiler that matches mainnet
 
-Every network runs **ledger 9**: Mainnet since 6 November 2026, Preview since its relaunch on 7 November, and Preprod since its upgrade on 9 November. Build contracts for it with **Compact toolchain 0.36.x** (language 0.28, runtime 0.21.0; 0.36.1 fixes key generation for some circuits with Jubjub types), and deploy them with **Midnight.js 5.0.1**. `midnight-tooling:install-cli` installs the version pinned in `midnight-tooling/network-supported-compiler.txt`; until that pin moves to 0.36.1, run `compact update 0.36.1` yourself if a circuit needs the fix.
+Every network runs **ledger 9**: Mainnet since 6 November 2026, Preview since its relaunch on 7 November, and Preprod since its upgrade on 9 November. Build contracts for it with **Compact toolchain 0.37.x** (language 0.29, runtime 0.22.0), and deploy them with **Midnight.js 6.0.0**. `midnight-tooling:install-cli` installs the version pinned in `midnight-tooling/network-supported-compiler.txt`, which is 0.37.0.
 
-Contracts built with 0.31.x target ledger 8. They compile and pass local tests, but Midnight.js 5 refuses to deploy them with `EraMismatchError`. Check with `compact compile --version` (0.36.0 and later print the commit after the version), and switch with `compact update 0.36.1`. The minimums are the Release 1 "1.1 patch" (17 November 2026): Midnight.js 5.0.1, `@midnightntwrk/dapp-connector-api` 4.1.0, wallet SDK 2.0.1, `compact-runtime` 0.21.0, proof server 9.0.2, node 2.1.101 and indexer 4.4.101. Recheck them against the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix) before a launch. The DApp gets the runtime through `@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime` rather than a direct `compact-runtime` dependency.
+Contracts built with 0.31.x target ledger 8, and contracts built with 0.36.x declare `compact-runtime` 0.21.0. Both compile and pass local tests, but Midnight.js 6 refuses to deploy them with `EraMismatchError`. Check with `compact compile --version` (0.36.0 and later print the commit after the version), and switch with `compact update 0.37.0`. The support matrix lists Midnight.js 6.0.0, `@midnightntwrk/dapp-connector-api` 4.1.0, wallet SDK 2.0.1, `compact-runtime` 0.22.0, proof server 9.0.2, indexer 4.4.101, and node 2.1.101 on Preview and 2.1.300 on Preprod and Mainnet. Recheck them against the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix) before a launch. The DApp gets the runtime through `@midnightntwrk/midnight-js-protocol/v9/compact-runtime` rather than a direct `compact-runtime` dependency.
 
 A contract deployed on mainnet before the fork, with toolchain 0.31.1, keeps working. Call it with its original artifacts and pass `{ verify: "require-if-present" }` to the ZK config provider, because 0.31.1 wrote no artifact manifest. Recompiling it changes the verifier keys, so recompiled artifacts don't match the contract on chain.
 
@@ -60,7 +60,7 @@ export function mainnetConfig() {
 const network = mainnetConfig();
 ```
 
-Pass these URLs to `indexerPublicDataProvider(network.indexer, network.indexerWS)`, and pass the same Blockfrost URLs to the wallet configuration. Midnight.js 5 has no `setNetworkId()`. The network ID goes in the providers bundle instead, as `config: { networkId: network.networkId, ttlSeconds: 3600 }`. The rest of the deploy flow is the same as on any other network; see `transaction-lifecycle.md`. `create-mn-app` doesn't offer a mainnet target, so you have to wire the providers by hand.
+Pass these URLs to `indexerPublicDataProvider(network.indexer, network.indexerWS)`, and pass the same Blockfrost URLs to the wallet configuration. Midnight.js 6 has no `setNetworkId()`. The network ID goes in the providers bundle instead, as `config: { networkId: network.networkId, ttlSeconds: 3600 }`. The rest of the deploy flow is the same as on any other network; see `transaction-lifecycle.md`. `create-mn-app` doesn't offer a mainnet target, so you have to wire the providers by hand.
 
 **Keep the token private.** It is part of every URL. SDK errors such as `request to <url> failed` and testkit-js's environment log print the full URL. Strip `project_id` before logging anything. For a browser DApp, either route indexer and RPC calls through a backend that adds the token, or use the endpoints the user's wallet provides through the DApp Connector's `getConfiguration()`.
 
@@ -81,7 +81,7 @@ Every transaction pays its fee in DUST, and mainnet has no faucet. Most NIGHT is
 ## Mainnet readiness checklist
 
 - [ ] The full deploy-and-interact flow works end to end on `preprod`.
-- [ ] The contract was compiled with the network-supported toolchain (0.36.x for ledger 9, `compact-runtime` 0.21.0), and the DApp uses Midnight.js 5.0.1 or later.
+- [ ] The contract was compiled with the network-supported toolchain (0.37.x for ledger 9, `compact-runtime` 0.22.0), and the DApp uses Midnight.js 6.0.0 or later.
 - [ ] A security review is done. It isn't required for deployment any more, but mainnet holds real value. Use `/compact-core:audit-compact`, and the docs' [pre-deployment security checklist](https://docs.midnight.network/guides/security-best-practices#pre-deployment-security-checklist).
 - [ ] You have decided whether the contract can be upgraded, and who holds the maintenance authority. See the [updatability guide](https://docs.midnight.network/guides/deploy-and-operate#contract-updatability-and-the-maintenance-authority).
 - [ ] The deployer wallet shows a DUST balance, and the 12-hour cNIGHT registration delay has passed.

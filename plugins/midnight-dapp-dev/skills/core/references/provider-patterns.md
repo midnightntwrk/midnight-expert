@@ -6,7 +6,7 @@ bridge between the browser environment, the wallet extension, the Midnight
 indexer, and whatever generates proofs. This document is the authoritative
 reference for how they work, how they are configured, and how they differ
 between browser and Node.js environments. The code matches the API template
-(`core/templates/api/src/index.ts`), which targets Midnight.js 5.0.1 and
+(`core/templates/api/src/index.ts`), which targets Midnight.js 6.0.0 and
 ledger 9, the ledger every public network runs.
 
 ## The 6 Providers
@@ -15,10 +15,10 @@ ledger 9, the ledger every public network runs.
 
 **Purpose:** Reads on-chain contract state from the Midnight indexer.
 
-**Interface:** `PublicDataProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `PublicDataProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** Created via `indexerPublicDataProvider()` from
-`@midnight-ntwrk/midnight-js-indexer-public-data-provider`. Takes
+`@midnightntwrk/midnight-js-indexer-public-data-provider`. Takes
 `indexerUri` (HTTP endpoint for queries), `indexerWsUri` (WebSocket endpoint
 for real-time state subscriptions) and, in the browser, the `WebSocket`
 constructor.
@@ -27,7 +27,7 @@ constructor.
 import {
   indexerPublicDataProvider,
   type IndexerProviderConfig,
-} from '@midnight-ntwrk/midnight-js-indexer-public-data-provider';
+} from '@midnightntwrk/midnight-js-indexer-public-data-provider';
 
 const publicDataProvider = indexerPublicDataProvider({
   queryURL: config.indexerUri,
@@ -54,15 +54,15 @@ it; see `state-management.md` for decoding it.
 **Purpose:** Loads the zero-knowledge artifacts (prover and verifier keys and
 ZKIR) needed to construct and verify proofs.
 
-**Interface:** `ZKConfigProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `ZKConfigProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** Created via `FetchZkConfigProvider` from
-`@midnight-ntwrk/midnight-js-fetch-zk-config-provider`. In the browser,
+`@midnightntwrk/midnight-js-fetch-zk-config-provider`. In the browser,
 the artifacts are served as static assets, by default from the application's
 origin. The second argument is an options object.
 
 ```typescript
-import { FetchZkConfigProvider } from '@midnight-ntwrk/midnight-js-fetch-zk-config-provider';
+import { FetchZkConfigProvider } from '@midnightntwrk/midnight-js-fetch-zk-config-provider';
 
 const zkConfigProvider = new FetchZkConfigProvider<ContractCircuits>(
   window.location.origin,
@@ -81,15 +81,15 @@ template's `copy-contract-keys` script copies them into `public/`).
 
 **Purpose:** Generates zero-knowledge proofs for transactions.
 
-**Interface:** `ProofProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `ProofProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** Either the connected wallet proves, or a proof
 server the user runs does.
 
 ```typescript
-import { dappConnectorProofProvider } from '@midnight-ntwrk/midnight-js-dapp-connector-proof-provider';
-import { httpClientProofProvider } from '@midnight-ntwrk/midnight-js-http-client-proof-provider';
-import { CostModel } from '@midnight-ntwrk/midnight-js-protocol/v9';
+import { dappConnectorProofProvider } from '@midnightntwrk/midnight-js-dapp-connector-proof-provider';
+import { httpClientProofProvider } from '@midnightntwrk/midnight-js-http-client-proof-provider';
+import { CostModel } from '@midnightntwrk/midnight-js-protocol/v9';
 
 // The wallet proves (ConnectedAPI.getProvingProvider). Returns a Promise.
 const proofProvider = await dappConnectorProofProvider(
@@ -113,19 +113,19 @@ proof servers: whoever runs one sees your proof inputs.
 is the provider that bridges the wallet's signing capabilities into the
 Midnight SDK's transaction pipeline.
 
-**Interface:** `WalletProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `WalletProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** `dappConnectorWalletProviders(connectedApi)` from
-`@midnight-ntwrk/midnight-js-dapp-connector-proof-provider` builds the wallet
+`@midnightntwrk/midnight-js-dapp-connector-proof-provider` builds the wallet
 provider and the midnight provider (section 5) from the `ConnectedAPI` the
 wallet extension returns. Both serve ledger 8 and ledger 9. It returns the
 connector's keys as the wallet reports them, in Bech32m, while the ledger works
 with hex, so override the two key getters:
 
 ```typescript
-import { dappConnectorWalletProviders } from '@midnight-ntwrk/midnight-js-dapp-connector-proof-provider';
-import type { WalletProvider } from '@midnight-ntwrk/midnight-js-types';
-import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from '@midnight-ntwrk/midnight-js-utils';
+import { dappConnectorWalletProviders } from '@midnightntwrk/midnight-js-dapp-connector-proof-provider';
+import type { WalletProvider } from '@midnightntwrk/midnight-js-types';
+import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from '@midnightntwrk/midnight-js-utils';
 
 const connector = await dappConnectorWalletProviders(connectedApi);
 
@@ -156,7 +156,7 @@ transaction of the right ledger before handing it back.
 **Purpose:** Submits signed, balanced, proven transactions to the Midnight
 network.
 
-**Interface:** `MidnightProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `MidnightProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** The `midnightProvider` that
 `dappConnectorWalletProviders` returns, used as is:
@@ -176,14 +176,14 @@ communication.
 **Purpose:** Stores the DApp's private (off-chain) state. This is state that
 is known only to the current user and is never published on-chain.
 
-**Interface:** `PrivateStateProvider` from `@midnight-ntwrk/midnight-js-types`.
+**Interface:** `PrivateStateProvider` from `@midnightntwrk/midnight-js-types`.
 
 **Browser implementation:** The template uses an in-memory provider that
 lives for the page session. For private state that must survive a reload,
 use Midnight.js's `levelPrivateStateProvider`, which runs on IndexedDB in the
 browser (see `state-management.md`).
 
-In Midnight.js 5 the provider is scoped per contract. The framework calls
+In Midnight.js 6 the provider is scoped per contract. The framework calls
 `forContract(address)` and reads and writes through what it returns:
 `{ contractAddress, get, set, remove, clear, exportPrivateStates,
 importPrivateStates }`. The top level has `forContract`, `clearAll` and the
@@ -193,12 +193,12 @@ signing-key methods (`setSigningKey`, `getSigningKey`, `removeSigningKey`,
 `private-state.ts`:
 
 ```typescript
-import type { ContractPrivateStates, PrivateStateProvider } from '@midnight-ntwrk/midnight-js-types';
+import type { ContractPrivateStates, PrivateStateProvider } from '@midnightntwrk/midnight-js-types';
 import type {
   ContractAddress,
   SigningKey,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import { assertIsContractAddress } from '@midnight-ntwrk/midnight-js-utils';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import { assertIsContractAddress } from '@midnightntwrk/midnight-js-utils';
 
 function inMemoryPrivateStateProvider<PSI extends string, PS>(): PrivateStateProvider<PSI, PS> {
   const states = new Map<ContractAddress, Map<PSI, PS>>();
@@ -242,8 +242,8 @@ function inMemoryPrivateStateProvider<PSI extends string, PS>(): PrivateStatePro
 ### The config field
 
 `MidnightProviders` also has a required `config: { networkId, ttlSeconds }`.
-Midnight.js 5 has no global network ID (`setNetworkId` and the
-`@midnight-ntwrk/midnight-js-network-id` package are gone), so the network ID
+Midnight.js 6 has no global network ID (`setNetworkId` and the
+`@midnightntwrk/midnight-js-network-id` package are gone), so the network ID
 goes here, taken from `getConfiguration().networkId`. `ttlSeconds` is how long
 a built transaction stays valid; the template uses 3600. The wallet behind the
 DApp Connector picks its own TTL for what it adds.
@@ -253,7 +253,7 @@ DApp Connector picks its own TTL for what it adds.
 Wallet extensions expose the DApp Connector API through `window.midnight`, each
 under its own key (Lace also aliases itself at `mnLace`). The API surface is
 defined in `@midnightntwrk/dapp-connector-api` 4.1.0, the npm scope
-Midnight.js 5 depends on.
+Midnight.js 6 depends on.
 
 ### InitialAPI
 
@@ -413,27 +413,27 @@ import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   dappConnectorProofProvider,
   dappConnectorWalletProviders,
-} from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
+} from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 import {
   indexerPublicDataProvider,
   type IndexerProviderConfig,
-} from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { CostModel } from "@midnight-ntwrk/midnight-js-protocol/v9";
+} from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 import {
   ContractState as LedgerContractState,
   type ChargedState,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import type {
   ContractStateRead,
   ProofProvider,
   WalletProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import {
   parseCoinPublicKeyToHex,
   parseEncPublicKeyToHex,
-} from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-utils";
 import { combineLatest, from, map, Observable, retry } from "rxjs";
 import { inMemoryPrivateStateProvider } from "./private-state.js";
 import type {
@@ -470,7 +470,7 @@ export type ProvingOptions =
 export const DEFAULT_PROOF_SERVER_URL = "http://127.0.0.1:6300";
 
 /**
- * How long a built transaction stays valid (Midnight.js 5's
+ * How long a built transaction stays valid (Midnight.js 6's
  * `config.ttlSeconds`). The wallet behind the DApp Connector picks its own TTL
  * for what it adds; this one covers the contract call Midnight.js builds.
  */
@@ -498,7 +498,7 @@ export async function createProviders(
 ): Promise<ConnectedProviders> {
   // The wallet decides which network the DApp is on. Everything below (indexer
   // endpoints, network ID for address decoding and the providers' config)
-  // follows from its configuration. Midnight.js 5 has no global network ID.
+  // follows from its configuration. Midnight.js 6 has no global network ID.
   const config = await api.getConfiguration();
 
   // Pass the browser's WebSocket explicitly: the provider's default comes from

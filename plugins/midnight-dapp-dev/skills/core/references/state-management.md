@@ -14,7 +14,7 @@ observable that emits whenever either source changes. This is
 
 ```typescript
 import { combineLatest, from, map, retry, type Observable } from 'rxjs';
-import type { ChargedState } from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
+import type { ChargedState } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 import { contractStateData } from './index.js';
 import { PRIVATE_STATE_ID, type AppProviders, type ContractState, type DerivedState } from './types.js';
 
@@ -44,7 +44,7 @@ export function createStateObservable(
 The `publicDataProvider.contractStateObservable()` method returns an RxJS
 Observable that emits whenever the contract's public state changes on-chain.
 Under the hood, this uses a WebSocket connection to the Midnight indexer. In
-Midnight.js 5 each emission is a `PositionedRecord<ContractStateRead>`: the
+Midnight.js 6 each emission is a `PositionedRecord<ContractStateRead>`: the
 state read in `value`, plus the `blockHeight` and `blockHash` of the block
 that carried it, so a stream can resume from there.
 
@@ -69,9 +69,9 @@ merge a stream of those changes in instead of `from(...)`.
 
 ## Contract State Parsing
 
-Midnight.js 5 serves contract state still serialized, tagged with the ledger
+Midnight.js 6 serves contract state still serialized, tagged with the ledger
 era that wrote it (`read.contractState.era`). Decode it with the ledger 9
-`ContractState` from `@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime`,
+`ContractState` from `@midnightntwrk/midnight-js-protocol/v9/compact-runtime`,
 then pass its `data` to the `ledger()` function the Compact compiler generates.
 The template's helper:
 
@@ -79,8 +79,8 @@ The template's helper:
 import {
   ContractState as LedgerContractState,
   type ChargedState,
-} from '@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime';
-import type { ContractStateRead } from '@midnight-ntwrk/midnight-js-types';
+} from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
+import type { ContractStateRead } from '@midnightntwrk/midnight-js-types';
 
 export function contractStateData(read: ContractStateRead): ChargedState {
   if (read.contractState.era !== 'v9') throw new Error('Expected a ledger 9 contract state');
@@ -240,7 +240,7 @@ stores private state encrypted under a password. In Node.js it uses LevelDB on
 disk; in the browser it runs on IndexedDB with `cryptoBackend: 'webcrypto'`.
 
 ```typescript
-import { levelPrivateStateProvider } from '@midnight-ntwrk/midnight-js-level-private-state-provider';
+import { levelPrivateStateProvider } from '@midnightntwrk/midnight-js-level-private-state-provider';
 
 const privateStateProvider = levelPrivateStateProvider({
   cryptoBackend: 'webcrypto', // in the browser
@@ -254,7 +254,7 @@ const privateStateProvider = levelPrivateStateProvider({
 ```
 
 The password from `privateStoragePasswordProvider` must pass `validatePassword`
-from `@midnight-ntwrk/midnight-js-utils`: at least 16 characters, at least 3 of
+from `@midnightntwrk/midnight-js-utils`: at least 16 characters, at least 3 of
 the 4 character classes (lowercase, uppercase, digits, symbols), no more than 3
 identical characters in a row, and no sequential runs like `1234` or `abcd`.
 Otherwise the SDK throws a `PasswordValidationError`.

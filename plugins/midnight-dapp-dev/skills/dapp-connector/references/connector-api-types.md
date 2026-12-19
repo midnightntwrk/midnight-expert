@@ -1,6 +1,6 @@
 # DApp Connector API Type Reference
 
-Complete type definitions for the Midnight DApp Connector API, `@midnightntwrk/dapp-connector-api` 4.1.0. This is the npm scope Midnight.js 5 depends on. The older `@midnight-ntwrk/dapp-connector-api` scope also reaches 4.1.0, but import from `@midnightntwrk` so your types match the ones Midnight.js uses.
+Complete type definitions for the Midnight DApp Connector API, `@midnightntwrk/dapp-connector-api` 4.1.0. This is the npm scope Midnight.js 6 depends on. The older `@midnight-ntwrk/dapp-connector-api` scope also reaches 4.1.0, but import from `@midnightntwrk` so your types match the ones Midnight.js uses.
 
 Compared with 4.0.1, version 4.1.0 adds the `InsufficientFunds` error code, adds an optional `scheme` field to `Signature`, and types `window.midnight` through a global `var midnight` declaration instead of a `Window` interface augmentation. Every method signature is unchanged. For usage patterns and React/Next.js integration, see the main `dapp-connector` skill. For building SDK providers from these types, see `references/browser-providers.md`.
 
@@ -326,7 +326,7 @@ The transaction methods above (`makeTransfer`, `makeIntent`,
 do **not** exchange Ledger `Transaction` objects. The connector API speaks
 **serialized transactions as hex strings**. The DApp Connector API package does
 not export `Transaction` or similar object types; in a DApp, import the ledger
-from `@midnight-ntwrk/midnight-js-protocol/v9`. Every public network runs
+from `@midnightntwrk/midnight-js-protocol/v9`. Every public network runs
 ledger 9.
 
 Convert between the wallet's hex strings and ledger 9 transactions with the same
@@ -335,8 +335,8 @@ adapters, Midnight.js hands you transaction handles; `handle.serialize()` gives
 the bytes:
 
 ```typescript
-import { toHex, fromHex } from "@midnight-ntwrk/midnight-js-utils";
-import { Transaction } from "@midnight-ntwrk/midnight-js-protocol/v9";
+import { toHex, fromHex } from "@midnightntwrk/midnight-js-utils";
+import { Transaction } from "@midnightntwrk/midnight-js-protocol/v9";
 
 // transaction bytes -> hex string the wallet understands
 await api.submitTransaction(toHex(tx.serialize()));

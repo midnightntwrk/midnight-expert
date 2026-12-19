@@ -23,7 +23,7 @@ frontend architecture for Midnight.
 
 Every Midnight browser DApp assembles 6 providers and a `config` from the
 wallet's configuration. All network endpoints come from `getConfiguration()`,
-with no hardcoded URLs. The templates target Midnight.js 5.0.1 and
+with no hardcoded URLs. The templates target Midnight.js 6.0.0 and
 `@midnightntwrk/dapp-connector-api` 4.1.0, which build ledger 9 transactions,
 the ledger every Midnight network runs.
 
@@ -45,7 +45,7 @@ MidnightProvidersProvider (React Context) → createProviders(api, { zkAssetsUrl
 ```
 
 Set `VITE_NETWORK_ID` in `.env` to `preview`, `preprod` or `mainnet` to target
-a public network. Midnight.js 5 has no `setNetworkId()`: the network ID goes in
+a public network. Midnight.js 6 has no `setNetworkId()`: the network ID goes in
 the providers' `config`. Proving runs in the wallet by default. To use a proof
 server you run yourself (`midnightntwrk/proof-server:9.0.2`), pass
 `{ proving: { mode: "local", proofServerUrl } }` to `createProviders`.
