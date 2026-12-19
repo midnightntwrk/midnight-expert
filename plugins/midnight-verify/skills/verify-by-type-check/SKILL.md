@@ -28,26 +28,28 @@ The workspace lives at `~/.midnight-expert/verify/sdk-workspace/` in your home d
 mkdir -p "$HOME/.midnight-expert/verify/sdk-workspace"
 cd "$HOME/.midnight-expert/verify/sdk-workspace"
 
-# Initialize Node project
+# Initialize Node project as ESM: the Midnight packages are ES modules, and a
+# CommonJS job file can't import them (TS1479)
 npm init -y
+npm pkg set type=module
 
-# Install all SDK packages + TypeScript
+# Install all SDK packages + TypeScript. Midnight.js 6 is published under
+# @midnightntwrk; the old @midnight-ntwrk scope stops at 5.0.1.
 npm install \
-  @midnight-ntwrk/midnight-js \
-  @midnight-ntwrk/midnight-js-contracts \
-  @midnight-ntwrk/midnight-js-types \
-  @midnight-ntwrk/midnight-js-utils \
-  @midnight-ntwrk/midnight-js-network-id \
-  @midnight-ntwrk/midnight-js-level-private-state-provider \
-  @midnight-ntwrk/midnight-js-indexer-public-data-provider \
-  @midnight-ntwrk/midnight-js-http-client-proof-provider \
-  @midnight-ntwrk/midnight-js-fetch-zk-config-provider \
-  @midnight-ntwrk/midnight-js-node-zk-config-provider \
-  @midnight-ntwrk/midnight-js-logger-provider \
-  @midnight-ntwrk/midnight-js-dapp-connector-proof-provider \
-  @midnight-ntwrk/midnight-js-protocol \
-  @midnight-ntwrk/midnight-js-compact \
-  @midnight-ntwrk/testkit-js \
+  @midnightntwrk/midnight-js \
+  @midnightntwrk/midnight-js-contracts \
+  @midnightntwrk/midnight-js-types \
+  @midnightntwrk/midnight-js-utils \
+  @midnightntwrk/midnight-js-level-private-state-provider \
+  @midnightntwrk/midnight-js-indexer-public-data-provider \
+  @midnightntwrk/midnight-js-http-client-proof-provider \
+  @midnightntwrk/midnight-js-fetch-zk-config-provider \
+  @midnightntwrk/midnight-js-node-zk-config-provider \
+  @midnightntwrk/midnight-js-logger-provider \
+  @midnightntwrk/midnight-js-dapp-connector-proof-provider \
+  @midnightntwrk/midnight-js-protocol \
+  @midnightntwrk/midnight-js-compact \
+  @midnightntwrk/testkit-js \
   typescript
 
 # Create tsconfig.json for type-checking
@@ -59,7 +61,7 @@ cat > tsconfig.json << 'TSCONFIG_EOF'
     "moduleResolution": "Node16",
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
@@ -76,6 +78,8 @@ Run a quick integrity check:
 cd "$HOME/.midnight-expert/verify/sdk-workspace"
 npm ls typescript
 ```
+
+A workspace created before Midnight.js 6 has the `@midnight-ntwrk` 5.x packages. If `npm ls @midnightntwrk/midnight-js-contracts` fails, run the `npm install` list above in the workspace to add the `@midnightntwrk` packages, so claims about the current SDK resolve. Also make sure `package.json` has `"type": "module"` (`npm pkg set type=module`) and `tsconfig.json` has `"skipLibCheck": true`. With library checking on, type errors inside dependencies (`@noble/curves` under Midnight.js, `@polkadot/api` under the wallet SDK) fail every job.
 
 If `npm ls` reports errors, run `npm install` to repair.
 
@@ -96,8 +100,10 @@ When the orchestrator passes `domain: 'wallet-sdk'` context, use a separate work
 mkdir -p "$HOME/.midnight-expert/verify/wallet-sdk-workspace"
 cd "$HOME/.midnight-expert/verify/wallet-sdk-workspace"
 
-# Initialize Node project
+# Initialize Node project as ESM: the Midnight packages are ES modules, and a
+# CommonJS job file can't import them (TS1479)
 npm init -y
+npm pkg set type=module
 
 # Install all Wallet SDK packages + DApp Connector API + TypeScript
 npm install \
@@ -126,7 +132,7 @@ cat > tsconfig.json << 'TSCONFIG_EOF'
     "moduleResolution": "Node16",
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": false,
+    "skipLibCheck": true,
     "esModuleInterop": true,
     "resolveJsonModule": true
   },
@@ -207,33 +213,33 @@ Parse the claim and write a `.ts` file that exercises it using type-level assert
 
 ```typescript
 // 1. Verify an export exists
-import { deployContract } from '@midnight-ntwrk/midnight-js-contracts';
+import { deployContract } from '@midnightntwrk/midnight-js-contracts';
 
 // 2. Verify a function's return type
-import type { DeployedContract } from '@midnight-ntwrk/midnight-js-contracts';
+import type { DeployedContract } from '@midnightntwrk/midnight-js-contracts';
 type Result = Awaited<ReturnType<typeof deployContract>>;
 type _Check = Result extends DeployedContract ? true : never;
 const _proof: _Check = true;
 
 // 3. Verify an interface has a specific property
-import type { MidnightProviders } from '@midnight-ntwrk/midnight-js-types';
+import type { MidnightProviders } from '@midnightntwrk/midnight-js-types';
 type _HasWallet = MidnightProviders<any, any, any>['walletProvider'];
 
 // 4. Verify a class extends another
-import { CallTxFailedError, TxFailedError } from '@midnight-ntwrk/midnight-js-contracts';
+import { CallTxFailedError, TxFailedError } from '@midnightntwrk/midnight-js-contracts';
 const _err = new CallTxFailedError('test', []);
 const _base: TxFailedError = _err; // assignability check
 
 // 5. Verify a type is exported from a specific package
-import type { ProverKey } from '@midnight-ntwrk/midnight-js-types';
+import type { ProverKey } from '@midnightntwrk/midnight-js-types';
 const _pk: ProverKey = new Uint8Array() as ProverKey;
 
 // 6. Verify a function's parameter types
-import { toHex } from '@midnight-ntwrk/midnight-js-utils';
+import { toHex } from '@midnightntwrk/midnight-js-utils';
 const _result: string = toHex(new Uint8Array([0xAB]));
 
 // 7. Verify an import path works
-import { setNetworkId } from '@midnight-ntwrk/midnight-js-network-id';
+import { ContractState } from '@midnightntwrk/midnight-js-protocol/v9/compact-runtime';
 ```
 
 Write the file to the job directory:

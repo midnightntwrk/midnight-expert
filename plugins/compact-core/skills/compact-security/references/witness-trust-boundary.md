@@ -35,7 +35,7 @@ assert(_ownerCommitment == _computeOwnerCommitment(id, _counter),
 
 ## The secure witness-secret pattern
 
-Identity is derived **inside the circuit** from a single witness-held secret via domain-separated `persistentHash`, and the authority is **pinned at deploy**. Verbatim from the proven reference `applications/zkloan/zkloan-credit-scorer.compact` (compiles with compiler `0.36.0`; pragma `language_version 0.28`):
+Identity is derived **inside the circuit** from a single witness-held secret via domain-separated `persistentHash`, and the authority is **pinned at deploy**. Verbatim from the proven reference `applications/zkloan/zkloan-credit-scorer.compact` (compiles with compiler `0.37.0`; pragma `language_version 0.29`):
 
 ```compact
 export struct UserSecretKey { bytes: Bytes<32>; }

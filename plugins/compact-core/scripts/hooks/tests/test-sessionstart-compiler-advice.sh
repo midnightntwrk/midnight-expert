@@ -99,6 +99,12 @@ chk_contains "recommends installing the supported version" "$CTX" "install v0.31
 chk_contains "points at install-cli" "$CTX" "/midnight-tooling:install-cli"
 chk_not_contains "does not recommend latest" "$CTX" "v0.35.0 is published"
 chk_not_contains "no upgrade instruction" "$CTX" "$UPGRADE_NEEDLE"
+chk_contains "warns that a new minor changes pragma and runtime" "$CTX" "Moving to a new minor version also changes the language version"
+
+echo "--- older patch of the pinned minor"
+run_session_start "$SIBLING_ROOT" "0.31.0" "0.31.1" "0.23.0"
+chk_contains "recommends installing the supported version" "$CTX" "install v0.31.1"
+chk_not_contains "no minor-version warning for a patch" "$CTX" "Moving to a new minor version"
 
 echo "--- newer than the pinned version (on latest, compact check says up to date)"
 run_session_start "$SIBLING_ROOT" "0.35.0" "0.35.0" "0.24.0"

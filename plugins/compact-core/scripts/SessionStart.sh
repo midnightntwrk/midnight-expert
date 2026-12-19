@@ -189,7 +189,11 @@ elif [ -n "$supported_version" ] && later_patch_of "$current_version" "$supporte
 
 ${COMMON_CONTEXT}"
 elif [ -n "$supported_version" ] && version_lt "$current_version" "$supported_version"; then
-  msg="Your compact compiler v${current_version} is older than the network-supported version v${supported_version}. Use the \`/midnight-tooling:install-cli\` command to install v${supported_version} (it installs the network-supported version, not the latest published one) before writing Compact you intend to deploy.${newer_published}
+  minor_note=""
+  if [ "${current_version%.*}" != "${supported_version%.*}" ]; then
+    minor_note=" Moving to a new minor version also changes the language version (the pragma) and the compact-runtime that compiled contracts need, so an existing project must move its pragma and its Midnight.js packages with it; install-cli explains, and can install the new compiler project-locally instead."
+  fi
+  msg="Your compact compiler v${current_version} is older than the network-supported version v${supported_version}. Use the \`/midnight-tooling:install-cli\` command to install v${supported_version} (it installs the network-supported version, not the latest published one) before writing Compact you intend to deploy.${minor_note}${newer_published}
 
 ${COMMON_CONTEXT}"
 elif [ -n "$supported_version" ]; then

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Compact Contracts v0.0.1-alpha.1 (access/AccessControl.compact)
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity
@@ -100,8 +100,8 @@ module AccessControl {
     */
   export circuit hasRole(roleId: Bytes<32>, account: Identity_UserPublicKey): Boolean {
     if (_operatorRoles.member(disclose(roleId)) &&
-        _operatorRoles.lookup(roleId).member(disclose(account))) {
-      return _operatorRoles.lookup(roleId).lookup(disclose(account));
+        _operatorRoles.lookup(disclose(roleId)).member(disclose(account))) {
+      return _operatorRoles.lookup(disclose(roleId)).lookup(disclose(account));
     } else {
       return false;
     }
@@ -253,7 +253,7 @@ module AccessControl {
       _operatorRoles.insert(disclose(roleId), default<Map<Identity_UserPublicKey, Boolean>>);
     }
 
-    _operatorRoles.lookup(roleId).insert(disclose(account), true);
+    _operatorRoles.lookup(disclose(roleId)).insert(disclose(account), true);
     return true;
   }
 
@@ -270,7 +270,7 @@ module AccessControl {
       return false;
     }
 
-    _operatorRoles.lookup(roleId).insert(disclose(account), false);
+    _operatorRoles.lookup(disclose(roleId)).insert(disclose(account), false);
     return true;
   }
 }
