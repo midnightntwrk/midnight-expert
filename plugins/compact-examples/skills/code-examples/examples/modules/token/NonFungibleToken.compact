@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Compact Contracts v0.0.1-alpha.1 (token/NonFungibleToken.compact)
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity
@@ -357,8 +357,8 @@ module NonFungibleToken {
   export circuit isApprovedForAll(owner: UserPublicKey, operator: UserPublicKey): Boolean {
     Initializable_assertInitialized();
     if (_operatorApprovals.member(disclose(owner)) &&
-        _operatorApprovals.lookup(owner).member(disclose(operator))) {
-      return _operatorApprovals.lookup(owner).lookup(disclose(operator));
+        _operatorApprovals.lookup(disclose(owner)).member(disclose(operator))) {
+      return _operatorApprovals.lookup(disclose(owner)).lookup(disclose(operator));
     } else {
       return false;
     }
@@ -664,7 +664,7 @@ module NonFungibleToken {
       _operatorApprovals.insert(disclose(owner), default<Map<UserPublicKey, Boolean>>);
     }
 
-    _operatorApprovals.lookup(owner).insert(disclose(operator), disclose(approved));
+    _operatorApprovals.lookup(disclose(owner)).insert(disclose(operator), disclose(approved));
   }
 
   /**

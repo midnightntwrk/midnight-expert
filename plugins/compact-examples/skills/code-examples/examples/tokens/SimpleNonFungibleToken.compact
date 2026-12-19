@@ -1,7 +1,7 @@
 // SimpleNonFungibleToken.compact
 // A basic NFT contract with URI storage, approvals, and transfers.
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity

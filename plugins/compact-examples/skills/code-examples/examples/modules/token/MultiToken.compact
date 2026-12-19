@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Compact Contracts v0.0.1-alpha.1 (token/MultiToken.compact)
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity
@@ -188,10 +188,10 @@ module MultiToken {
   export circuit balanceOf(account: UserPublicKey, id: Uint<128>): Uint<128> {
     Initializable_assertInitialized();
 
-    if (!_balances.member(disclose(id)) || !_balances.lookup(id).member(disclose(account))) {
+    if (!_balances.member(disclose(id)) || !_balances.lookup(disclose(id)).member(disclose(account))) {
       return 0;
     }
-    return _balances.lookup(id).lookup(disclose(account));
+    return _balances.lookup(disclose(id)).lookup(disclose(account));
   }
 
   /**
@@ -236,11 +236,11 @@ module MultiToken {
     Initializable_assertInitialized();
 
     if (!_operatorApprovals.member(disclose(account)) ||
-        !_operatorApprovals.lookup(account).member(disclose(operator))) {
+        !_operatorApprovals.lookup(disclose(account)).member(disclose(operator))) {
       return false;
     }
 
-    return _operatorApprovals.lookup(account).lookup(disclose(operator));
+    return _operatorApprovals.lookup(disclose(account)).lookup(disclose(operator));
   }
 
   /**
@@ -386,18 +386,18 @@ module MultiToken {
       assert(fromBalance >= value, "MultiToken: insufficient balance");
       // overflow not possible
       const newBalance = fromBalance - value;
-      _balances.lookup(id).insert(disclose(fromAddress), disclose(newBalance));
+      _balances.lookup(disclose(id)).insert(disclose(fromAddress), disclose(newBalance));
     }
 
     if (disclose(to) != default<UserPublicKey>) {
       // id not initialized
       if (!_balances.member(disclose(id))) {
         _balances.insert(disclose(id), default<Map<UserPublicKey, Uint<128>>>);
-        _balances.lookup(id).insert(disclose(to), disclose(value as Uint<128>));
+        _balances.lookup(disclose(id)).insert(disclose(to), disclose(value as Uint<128>));
       } else {
         const toBalance = balanceOf(to, id), MAX_UINT128 = 340282366920938463463374607431768211455;
         assert(MAX_UINT128 - toBalance >= value, "MultiToken: arithmetic overflow");
-        _balances.lookup(id).insert(disclose(to), disclose(toBalance + value as Uint<128>));
+        _balances.lookup(disclose(id)).insert(disclose(to), disclose(toBalance + value as Uint<128>));
       }
     }
   }
@@ -511,6 +511,6 @@ module MultiToken {
       _operatorApprovals.insert(disclose(owner), default<Map<UserPublicKey, Boolean>>);
     }
 
-    _operatorApprovals.lookup(owner).insert(disclose(operator), disclose(approved));
+    _operatorApprovals.lookup(disclose(owner)).insert(disclose(operator), disclose(approved));
   }
 }
