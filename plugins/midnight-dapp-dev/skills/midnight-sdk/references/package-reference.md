@@ -43,7 +43,7 @@ const found = await findDeployedContract(providers, {
 });
 ```
 
-`deployContract` and `findDeployedContract` read the network's ledger version and the artifacts' `compact-runtime` version first. Artifacts compiled for ledger 8 (toolchain 0.31.x) are refused for a new deploy with `EraMismatchError`, and so are ledger 9 artifacts that declare `compact-runtime` 0.21.0 (toolchain 0.36.x), with reason `unknown-artifact-runtime-version`. Recompile those with 0.37.x.
+`deployContract` and `findDeployedContract` read the network's ledger version and the artifacts' `compact-runtime` version first. Artifacts compiled for ledger 8 (toolchain 0.31.x) are refused for a new deploy with `EraMismatchError`, Ledger 9 artifacts that declare `compact-runtime` 0.21.0 (toolchain 0.36.x) are refused for every operation, not only a deploy: `findDeployedContract`, call transactions and maintenance transactions all throw `EraMismatchError` with reason `unknown-artifact-runtime-version`, because Midnight.js 6 maps only runtime 0.16 (ledger 8) and 0.22 (ledger 9) to an era. Recompile them with 0.37.x; for a contract already on chain, see the verifier-key note in `mainnet-deployment.md`.
 
 ### Circuit Call Functions
 

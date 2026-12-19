@@ -2,7 +2,8 @@
 name: midnight-dapp-dev:midnight-sdk
 description: >-
   This skill should be used when the user asks about the Midnight.js SDK,
-  midnight-js packages, @midnight-ntwrk npm packages, setting up SDK providers,
+  midnight-js packages, @midnightntwrk (or the older @midnight-ntwrk) npm
+  packages, setting up SDK providers,
   deploying or finding contracts with deployContract or findDeployedContract,
   calling circuits with callTx or submitCallTx, the transaction lifecycle,
   SDK provider types (WalletProvider, MidnightProvider, PublicDataProvider,
@@ -55,7 +56,7 @@ A DApp no longer depends on `@midnight-ntwrk/ledger-v8`, `compact-runtime` or `c
 | `@midnightntwrk/midnight-js-dapp-connector-proof-provider` | Browser wallet-delegated proving | `dappConnectorProofProvider(api, zkConfigProvider, costModel)` |
 | `@midnightntwrk/midnight-js-utils` | Utility functions | `toHex`, `fromHex`, `parseCoinPublicKeyToHex`, `parseEncPublicKeyToHex`, `assertIsContractAddress`, `validatePassword` |
 
-The Midnight.js packages are on the **public npm registry** under the `@midnight-ntwrk` scope. The DApp Connector API and the wallet SDK use the `@midnightntwrk` scope (no hyphen). Do not configure custom registries or `.npmrc` overrides.
+The Midnight.js 6 packages are on the **public npm registry** under the `@midnightntwrk` scope (no hyphen), like the DApp Connector API and the wallet SDK. The old `@midnight-ntwrk` scope stops at Midnight.js 5.0.1, which refuses contracts compiled with 0.37.0, so don't install `@midnight-ntwrk/midnight-js-*`. `compact-runtime` is the exception: it stays `@midnight-ntwrk/compact-runtime` (0.22.0), because compiled contracts import it under that name. Do not configure custom registries or `.npmrc` overrides.
 
 `@midnightntwrk/midnight-js-network-id` and `setNetworkId()` are gone in Midnight.js 6. The network ID now travels with the providers, in `config.networkId`.
 

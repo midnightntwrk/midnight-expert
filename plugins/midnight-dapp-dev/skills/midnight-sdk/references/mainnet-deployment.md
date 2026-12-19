@@ -25,6 +25,8 @@ Contracts built with 0.31.x target ledger 8, and contracts built with 0.36.x dec
 
 A contract deployed on mainnet before the fork, with toolchain 0.31.1, keeps working. Call it with its original artifacts and pass `{ verify: "require-if-present" }` to the ZK config provider, because 0.31.1 wrote no artifact manifest. Recompiling it changes the verifier keys, so recompiled artifacts don't match the contract on chain.
 
+A contract deployed with toolchain 0.36.x is different: Midnight.js 6 refuses its original artifacts for every operation, joins and calls included (`EraMismatchError`, `unknown-artifact-runtime-version`). Recompile it with 0.37.x. If the recompile changed a circuit's verifier key, `findDeployedContract` throws `ContractTypeError` ("Deployed verifier key differs from the local one") and lists the circuits. Replace each listed key with the contract's maintenance authority, `submitRemoveVerifierKeyTx` then `submitInsertVerifierKeyTx` with the recompiled `.verifier` file, and attach again. The maintenance transactions need the signing key the contract was deployed with, which Midnight.js keeps in the private state provider (`getSigningKey`). Without it the keys can't be replaced, so a DApp for that contract has to stay on Midnight.js 5.0.1 and toolchain 0.36.x.
+
 ## Endpoints and the Blockfrost token
 
 Blockfrost hosts the public mainnet indexer and node RPC. The Midnight-hosted `indexer.mainnet.midnight.network` and `rpc.mainnet.midnight.network` were retired at 22:00 UTC on 30 September 2026.

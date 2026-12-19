@@ -8,7 +8,7 @@ description: >-
   "provider assembly", "transaction flow in the browser", "DApp Connector API",
   "RxJS observable for contract state", "scaffold a Midnight DApp",
   "useContractState hook", or working with Midnight SDK packages
-  (@midnight-ntwrk/*) in a Vite + React project.
+  (@midnightntwrk/*, formerly @midnight-ntwrk/*) in a Vite + React project.
 version: 0.1.0
 ---
 
