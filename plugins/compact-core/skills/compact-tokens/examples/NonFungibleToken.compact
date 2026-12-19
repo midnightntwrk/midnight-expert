@@ -1,7 +1,7 @@
 // Illustrative teaching example. Its OpenZeppelin dependencies
 // (../security/Initializable, ../utils/Utils) are vendored alongside this file
 // from OpenZeppelin/compact-contracts v0.4.0, so it compiles standalone
-// with `compact compile --skip-zk` under the network-supported compiler (0.36.0).
+// with `compact compile --skip-zk` under the network-supported compiler (0.37.0).
 // The vendored modules are ALPHA — NOT AUDITED, NOT PRODUCTION-READY.
 //
 // OpenZeppelin NonFungibleToken for Midnight Compact

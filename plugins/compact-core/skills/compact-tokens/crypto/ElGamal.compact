@@ -6,7 +6,7 @@
 //
 // Vendored into the compact-tokens skill so the neighbouring example contracts
 // resolve their imports and compile standalone under the network-supported
-// compiler (0.36.0). Status: ALPHA — NOT AUDITED, NOT PRODUCTION-READY.
+// compiler (0.37.0). Status: ALPHA — NOT AUDITED, NOT PRODUCTION-READY.
 // Refresh from upstream when the pinned compiler moves.
 // =============================================================================
 // SPDX-License-Identifier: MIT
