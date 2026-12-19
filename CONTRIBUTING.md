@@ -56,6 +56,27 @@ Ensure the title is a clear summary of the requirement and provides enough conte
 * **Code Review:** All pull requests undergo code review by project maintainers.
   Be prepared to address feedback from reviewers.
 
+### Plugin versions
+
+Claude Code only offers an update when a plugin's version changes, so every PR that changes files under
+`plugins/<name>/` must bump `version` in `plugins/<name>/.claude-plugin/plugin.json` and add a `CHANGELOG.md`
+entry. The **Version Bump** check enforces the version bump (not the CHANGELOG entry). It skips PRs opened by
+bots, and maintainers can add the `skip-version-bump` label to skip it on any other PR that shouldn't bump.
+
+### How releases work
+
+Users install from the `stable` branch (`midnightntwrk/midnight-expert#stable`), not from `main`. The **Promote stable**
+workflow runs daily and fast-forwards `stable` to the newest commit on `main` that is at least 4 days old and passed
+**Validate Plugins**. The 4 days give people on `main` time to catch problems before everyone else gets them.
+
+- Your change reaches users about 4 days after it merges, if you bumped the plugin's version.
+- For an urgent fix, a maintainer runs **Promote stable** by hand with the commit's SHA. That skips the 4 days, but
+  the commit must be on `main` and have passed Validate Plugins.
+- Run it with **dry run** ticked to see which commit would go out and which plugin versions change, without moving
+  anything.
+- Nobody pushes to `stable` directly. The workflow only fast-forwards it, with a GitHub App token, and a ruleset
+  blocks every other update.
+
 ## Requirements for Acceptable Contributions:
 
 * **Coding Standards:** Code must adhere to the coding style guides defined in our documentation

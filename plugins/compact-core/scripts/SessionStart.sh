@@ -50,6 +50,24 @@ emit_json() {
     }'
 }
 
+# --- Gate: outside a Midnight project, say one line and skip the checks ---
+# Every session runs this hook, Midnight or not. Outside a Midnight project
+# the full context and the `compact check` network call are just cost, so
+# leave a one-line pointer instead. If the helper can't be loaded, fall
+# through to the full checks (the old behavior).
+HOOK_INPUT=""
+if [ ! -t 0 ]; then
+  HOOK_INPUT="$(cat 2>/dev/null || true)"
+fi
+HOOK_CWD="$(printf '%s' "$HOOK_INPUT" | jq -r '.cwd // empty' 2>/dev/null || true)"
+GATE_ROOT="${CLAUDE_PROJECT_DIR:-${HOOK_CWD:-$(pwd)}}"
+GATE_HELPER="$(dirname "${BASH_SOURCE[0]}")/hooks/_compact-check.sh"
+if [ -r "$GATE_HELPER" ] && source "$GATE_HELPER" 2>/dev/null \
+   && ! compact_is_midnight_project "$GATE_ROOT"; then
+  emit_json "Midnight Expert is installed, but this directory doesn't look like a Midnight project, so its session checks were skipped. If Midnight or Compact work starts here, use the midnight-expert skills and check versions with \`compact check\` and \`npm view\`, never from memory."
+  exit 0
+fi
+
 # --- Check 1: Is the compact CLI installed? ---
 if ! command -v compact >/dev/null 2>&1; then
   msg="Could not find the compact developer tools. Use the \`/midnight-tooling:install-cli\` command to install them.
@@ -66,6 +84,13 @@ SEMVER_RE='^[0-9]+\.[0-9]+\.[0-9]+$'
 # --- Helper: true when $1 sorts strictly before $2 as a version ---
 version_lt() {
   [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | head -1)" = "$1" ]
+}
+
+# --- Helper: true when $1 is a later patch of $2 (same major.minor) ---
+# A patch release keeps the language and runtime versions, so contracts it
+# compiles deploy wherever the pinned version's do.
+later_patch_of() {
+  [ "${1%.*}" = "${2%.*}" ] && version_lt "$2" "$1"
 }
 
 # --- Helper: print the network-supported compiler pin, or nothing ---
@@ -118,7 +143,9 @@ read_supported_version() {
 # network-supported pin decides the advice; `compact check` only says whether
 # something newer exists.
 check_output="$(compact check 2>&1 || true)"
-current_version="$(compact compile --version 2>/dev/null || true)"
+# Compiler 0.36.0 and later print the commit after the version,
+# e.g. "0.36.0 (b5d9e4dfc 2026-11-03)", so keep only the first field.
+current_version="$(compact compile --version 2>/dev/null | head -1 | awk '{print $1}' || true)"
 lang_version="$(compact compile --language-version 2>/dev/null || true)"
 supported_version="$(read_supported_version || true)"
 
@@ -143,7 +170,11 @@ if [[ "$lang_version" =~ $SEMVER_RE ]]; then
 fi
 
 newer_published=""
-if [ -n "$supported_version" ] && [ -n "$latest_version" ] && version_lt "$supported_version" "$latest_version"; then
+if [ -n "$supported_version" ] && [ -n "$latest_version" ] && [ "$latest_version" = "$current_version" ]; then
+  : # already on the newest published compiler, nothing newer to mention
+elif [ -n "$supported_version" ] && [ -n "$latest_version" ] && later_patch_of "$latest_version" "$supported_version"; then
+  newer_published=" Patch release v${latest_version} is also published; it keeps the same language and runtime versions, so it is safe to use."
+elif [ -n "$supported_version" ] && [ -n "$latest_version" ] && version_lt "$supported_version" "$latest_version"; then
   newer_published=" A newer compiler (v${latest_version}) is published, but it is not network-supported yet — do not upgrade to it for anything you intend to deploy."
 fi
 
@@ -151,6 +182,10 @@ if [ -z "$current_version" ]; then
   msg="$COMMON_CONTEXT"
 elif [ -n "$supported_version" ] && [ "$current_version" = "$supported_version" ]; then
   msg="You are using compact compiler v${current_version}, the network-supported version.${pragma_advice}${newer_published}
+
+${COMMON_CONTEXT}"
+elif [ -n "$supported_version" ] && later_patch_of "$current_version" "$supported_version"; then
+  msg="You are using compact compiler v${current_version}, a patch release of the network-supported version v${supported_version} with the same language and runtime versions.${pragma_advice}${newer_published}
 
 ${COMMON_CONTEXT}"
 elif [ -n "$supported_version" ] && version_lt "$current_version" "$supported_version"; then

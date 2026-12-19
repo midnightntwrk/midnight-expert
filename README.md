@@ -6,7 +6,7 @@
 
 This project extends the Midnight Network with additional developer tooling.
 
-**[midnightntwrk.expert](https://midnightntwrk.expert/)** — documentation, guides, and resources for Midnight developers.
+**[Midnight Expert docs](https://docs.midnight.network/ai-integration/midnight-expert)**: what the plugins do and how to use them with the rest of the Midnight docs.
 
 ## At a glance
 
@@ -28,21 +28,21 @@ This project extends the Midnight Network with additional developer tooling.
 Run this in your terminal and follow the prompts:
 
 ```bash
-curl -fsSL midnightntwrk.expert/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/midnightntwrk/midnight-expert/stable/scripts/install.sh | bash
 ```
 
-The installer detects your Claude Code setup, registers the marketplace, and walks you through picking which plugins to enable.
+The installer checks for Claude Code and Node.js, registers the marketplace from the `stable` branch, and installs all 16 plugins for your user. If you already have the marketplace from the old `midnightntwrk.expert` address, it stops and tells you how to migrate.
 
 ### Install from within Claude Code
 
 You can ask Claude itself to handle the install for you. From any session:
 
-> Please fetch <https://midnightntwrk.expert> and follow the instructions for installing Midnight Expert.
+> Add the `midnightntwrk/midnight-expert#stable` plugin marketplace, install `midnight-expert@midnight-expert` for my user, and run `/midnight-expert:doctor`.
 
 Or do it manually with the built-in plugin manager:
 
 1. Run `/plugin` to open the plugin manager.
-2. Choose **Add marketplace** and paste `https://midnightntwrk.expert`.
+2. Choose **Add marketplace** and paste `midnightntwrk/midnight-expert#stable`.
 3. Use **Browse plugins** to pick which plugins from the marketplace you want enabled.
 
 ### Install using the Claude CLI
@@ -50,7 +50,7 @@ Or do it manually with the built-in plugin manager:
 If you prefer working from a terminal, register the marketplace and then install plugins individually:
 
 ```bash
-claude plugin marketplace add https://midnightntwrk.expert
+claude plugin marketplace add midnightntwrk/midnight-expert#stable
 ```
 
 Install the meta-plugin first and run its diagnostics to confirm your environment is ready:
@@ -70,7 +70,30 @@ claude plugin install --scope user midnight-expert@midnight-expert
 > Use `--scope user` to install the plugin **globally for your user** (available in every project), `--scope project` to install only for the current project, or `--scope local` for an unmanaged local install.
 
 > [!TIP]
-> Updates are published to [`midnightntwrk.expert`](https://midnightntwrk.expert/) **3–5 days after they're merged into the GitHub repository**. The delay gives the community time for public testing and feedback. If you'd rather live on the bleeding edge, use the GitHub repo directly as your marketplace address — substitute `midnightntwrk/midnight-expert` for `https://midnightntwrk.expert/` anywhere it appears in the manual install instructions above.
+> The `stable` branch follows `main` **4 days after a change is merged**, once its checks pass. The delay gives the community time for public testing and feedback. If you'd rather live on the bleeding edge, use `midnightntwrk/midnight-expert` (the `main` branch) as your marketplace address instead of `midnightntwrk/midnight-expert#stable`.
+>
+> Claude Code doesn't update third-party marketplaces on its own by default. To pick up new versions, run these in order. The first refreshes the catalog, and the second updates one plugin, so run it once for each plugin you use:
+>
+> ```bash
+> claude plugin marketplace update midnight-expert
+> claude plugin update --scope user compact-core@midnight-expert
+> ```
+>
+> Running the installer again does both for every plugin it installs. You can also turn on auto-update for the marketplace in `/plugin`.
+
+### Migrating from midnightntwrk.expert
+
+Earlier installs used `https://midnightntwrk.expert` as the marketplace address. That site is no longer updated, so those installs are stuck on old plugin versions. Claude Code can't change a marketplace's address in place, so remove it and add it again.
+
+Removing the marketplace also uninstalls its plugins and deletes their saved settings, so note which plugins you use first (`claude plugin list`), then reinstall them from the new address:
+
+```bash
+claude plugin marketplace remove midnight-expert
+claude plugin marketplace add midnightntwrk/midnight-expert#stable
+claude plugin install --scope user midnight-expert@midnight-expert
+```
+
+Reinstall any other plugins you had the same way, then run `/midnight-expert:doctor` to check.
 
 ## Plugins
 
@@ -91,7 +114,7 @@ You can install any plugin from inside Claude Code with `/plugin`, or from the t
   <tr>
     <td><img src="plugins/compact-examples/assets/mascot.png" /></td>
     <td><strong><a href="plugins/compact-examples/">compact-examples</a></strong></td>
-    <td>Compilable Compact examples — beginner contracts, reusable modules, token implementations, and full applications with witnesses and tests, all at <code>pragma language_version 0.23</code>.<pre lang="bash">claude plugin install --scope user compact-examples@midnight-expert</pre></td>
+    <td>Compilable Compact examples — beginner contracts, reusable modules, token implementations, and full applications with witnesses and tests, all at <code>pragma language_version 0.28</code>.<pre lang="bash">claude plugin install --scope user compact-examples@midnight-expert</pre></td>
   </tr>
   <tr>
     <td><img src="plugins/compact-cli-dev/assets/mascot.png" /></td>

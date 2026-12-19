@@ -5,27 +5,81 @@
  * false negatives (missed secrets) are not.
  */
 
-// ── BIP-39 wordlist (first 200 words for detection coverage) ─────────────────
+import { BIP39_ENGLISH } from './bip39-english.js';
 
-const BIP39_WORDS = new Set([
-  'abandon','ability','able','about','above','absent','absorb','abstract',
-  'absurd','abuse','access','accident','account','accuse','achieve','acid',
-  'acoustic','acquire','across','act','action','actor','actress','actual',
-  'adapt','add','addict','address','adjust','admit','adult','advance',
-  'advice','aerobic','afford','afraid','again','age','agent','agree',
-  'ahead','aim','air','airport','aisle','alarm','album','alcohol',
-  'alert','alien','all','alley','allow','almost','alone','alpha',
-  'already','also','alter','always','amateur','amazing','among','amount',
-  'amused','analyst','anchor','ancient','anger','angle','angry','animal',
-  'ankle','announce','annual','another','answer','antenna','antique','anxiety',
-  'any','apart','apology','appear','apple','approve','april','arch',
-  'arctic','area','arena','argue','arm','armed','armor','army',
-  'around','arrange','arrest','arrive','arrow','art','artefact','artist',
-  'artwork','ask','aspect','assault','asset','assist','assume','asthma',
-  'athlete','atom','attack','attend','attitude','attract','auction','audit',
-  'august','aunt','author','auto','autumn','average','avocado','award',
-  'aware','away','awesome','awful','awkward','axis',
-]);
+// ── Seed-phrase detection ─────────────────────────────────────────────────────
+
+const BIP39_WORDS = new Set(BIP39_ENGLISH);
+
+// BIP-39 mnemonics are 12–24 words. Shorter runs are not redacted.
+const MIN_SEED_WORDS = 12;
+
+// Words, plus \n \r \t escape sequences (as they appear in JSON-encoded transcripts),
+// which are matched so they act as separators rather than gluing onto the next word.
+const SEED_TOKEN = /\\[nrt]|[A-Za-z]+/g;
+
+// What may sit between two words of one phrase: anything that isn't a letter (whitespace,
+// punctuation, quotes, list markers, JSON escapes like \" and \\n), or an escaped \n \r \t.
+const SEED_SEPARATOR = /^(?:[^A-Za-z]|\\[nrt])+$/;
+
+/**
+ * Replace every run of MIN_SEED_WORDS or more BIP-39 words (case-insensitive,
+ * separated as SEED_SEPARATOR allows) with [REDACTED-SEED-PHRASE].
+ *
+ * @param {string} text
+ * @returns {string}
+ */
+function redactSeedPhrases(text) {
+  const spans = [];
+  let runStart = -1;
+  let runEnd = -1;
+  let runLength = 0;
+
+  const closeRun = () => {
+    if (runLength >= MIN_SEED_WORDS) spans.push([runStart, runEnd]);
+    runStart = -1;
+    runEnd = -1;
+    runLength = 0;
+  };
+
+  for (const match of text.matchAll(SEED_TOKEN)) {
+    const token = match[0];
+    if (token.startsWith('\\')) continue; // escape sequence: part of a separator
+    const start = match.index;
+    const end = start + token.length;
+
+    if (!BIP39_WORDS.has(token.toLowerCase())) {
+      closeRun();
+      continue;
+    }
+    if (runLength > 0 && !SEED_SEPARATOR.test(text.slice(runEnd, start))) {
+      closeRun();
+    }
+    if (runLength === 0) runStart = start;
+    runEnd = end;
+    runLength++;
+  }
+  closeRun();
+
+  let out = text;
+  for (let i = spans.length - 1; i >= 0; i--) {
+    const [start, end] = spans[i];
+    out = out.slice(0, start) + '[REDACTED-SEED-PHRASE]' + out.slice(end);
+  }
+  return out;
+}
+
+// ── Secret boundaries and hex labels ──────────────────────────────────────────
+
+// Where a secret may start: a word boundary, or right after a JSON escape. In a raw
+// session log a secret on its own line reads "\nsk-...", and \b sees no boundary there.
+// The rules below repeat this as a literal prefix, so that every pattern stays a constant:
+//   (?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))
+
+// 64+ hex characters, with an optional 0x prefix and an optional label in front of it.
+// The label must sit directly before the value, on the same line.
+const LABELLED_HEX =
+  /((?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))(?:contract[ _-]?address|(?:tx|transaction)[ _-]?(?:hash|id))[ \t"'`*:=\\]{1,12})?(?<![0-9a-f])(?:0x)?([0-9a-f]{64,})(?![0-9a-f])/gi;
 
 // ── Individual transform functions ────────────────────────────────────────────
 
@@ -80,65 +134,45 @@ export function redactSecrets(text) {
   if (typeof text !== 'string') return text;
   let out = text;
 
-  // Hex private keys: 0x followed by exactly 64 hex characters
-  out = out.replace(/\b0x[0-9a-fA-F]{64}\b/g, '[REDACTED-PRIVATE-KEY]');
+  // Hex keys and seeds: 64+ hex characters, with or without a 0x prefix.
+  // A 64-char value labelled as a contract address or a transaction hash/ID is kept, since
+  // it's often the main clue in a bug report. Unlabelled ones, and SHA-256 digests, can't be
+  // told apart from a seed and are redacted; over-redaction is acceptable.
+  // Git commit SHAs (40 chars) are unaffected.
+  out = out.replace(LABELLED_HEX, (match, label = '', hex) =>
+    label && hex.length === 64 ? match : `${label}[REDACTED-PRIVATE-KEY]`
+  );
 
-  // BIP-39 seed phrases: 12+ consecutive BIP-39 words
-  // We'll match runs of word characters and check them
-  out = out.replace(/(?:\b[a-z]+\b\s+){11,}\b[a-z]+\b/g, (match) => {
-    const words = match.trim().split(/\s+/);
-    // Find the longest run of consecutive BIP-39 words
-    let runStart = -1;
-    let longestRun = [];
-    let currentRun = [];
+  // Midnight shielded encryption secret keys: Bech32m, mn_shield-esk[_<network>]1<data>
+  // (see ShieldedEncryptionSecretKey in midnight-wallet packages/address-format).
+  out = out.replace(/mn_shield-esk[a-z0-9_-]*1[02-9ac-hj-np-z]{6,}/gi, '[REDACTED-SECRET]');
 
-    for (let i = 0; i < words.length; i++) {
-      if (BIP39_WORDS.has(words[i])) {
-        if (currentRun.length === 0) runStart = i;
-        currentRun.push(words[i]);
-      } else {
-        if (currentRun.length >= 12 && currentRun.length > longestRun.length) {
-          longestRun = currentRun;
-        }
-        currentRun = [];
-        runStart = -1;
-      }
-    }
-    if (currentRun.length >= 12 && currentRun.length > longestRun.length) {
-      longestRun = currentRun;
-    }
-
-    if (longestRun.length >= 12) {
-      // Replace the seed phrase portion within the match
-      const seedPhraseText = longestRun.join(' ');
-      return match.replace(seedPhraseText, '[REDACTED-SEED-PHRASE]');
-    }
-    return match;
-  });
+  // BIP-39 seed phrases: 12+ consecutive wordlist words
+  out = redactSeedPhrases(out);
 
   // OpenAI API keys: sk- followed by alphanumeric and hyphens (6+ chars)
   // Real keys are much longer but we match shorter test fixtures too
-  out = out.replace(/\bsk-[A-Za-z0-9\-_]{6,}/g, '[REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))sk-[A-Za-z0-9\-_]{6,}/g, '[REDACTED-SECRET]');
 
   // GitHub tokens: ghp_, ghs_, gho_, ghu_, ghr_ prefixed tokens
-  out = out.replace(/\bgh[pshour]_[A-Za-z0-9]{20,}/g, '[REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))gh[pshour]_[A-Za-z0-9]{20,}/g, '[REDACTED-SECRET]');
 
   // AWS access key IDs: AKIA followed by 16 uppercase alphanumeric
-  out = out.replace(/\bAKIA[A-Z0-9]{16}\b/g, '[REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))AKIA[A-Z0-9]{16}\b/g, '[REDACTED-SECRET]');
 
   // Bearer tokens (JWT-style: three base64url segments separated by dots)
-  out = out.replace(/\bBearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, 'Bearer [REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))Bearer\s+[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, 'Bearer [REDACTED-SECRET]');
 
   // Generic JWT tokens not preceded by "Bearer " (eyJ header)
-  out = out.replace(/\beyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, '[REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))eyJ[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_]+\.[A-Za-z0-9\-_.]+/g, '[REDACTED-SECRET]');
 
   // Connection strings / URLs with credentials: proto://user:pass@host
-  out = out.replace(/\b(?:postgres|postgresql|mysql|mongodb|redis|amqp|ftp|sftp|smtp):\/\/[^\s"'`<>]*/gi, '[REDACTED-SECRET]');
+  out = out.replace(/(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))(?:postgres|postgresql|mysql|mongodb|redis|amqp|ftp|sftp|smtp):\/\/[^\s"'`<>]*/gi, '[REDACTED-SECRET]');
 
   // .env-style assignments: KEY=value (value is non-trivially sensitive)
   // Match patterns like DATABASE_URL=..., SECRET_KEY=..., PASSWORD=..., TOKEN=..., etc.
   out = out.replace(
-    /\b(DATABASE_URL|SECRET(?:_KEY)?|PASSWORD|PASSWD|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY|AUTH_(?:TOKEN|SECRET)|ENCRYPTION_KEY|SIGNING_KEY|WEBHOOK_SECRET|JWT_SECRET|OAUTH_(?:TOKEN|SECRET)|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID)=\S+/gi,
+    /(?:(?<![A-Za-z0-9_])|(?<=\\[nrtbf]))(DATABASE_URL|SECRET(?:_KEY)?|PASSWORD|PASSWD|TOKEN|API_KEY|PRIVATE_KEY|ACCESS_KEY|AUTH_(?:TOKEN|SECRET)|ENCRYPTION_KEY|SIGNING_KEY|WEBHOOK_SECRET|JWT_SECRET|OAUTH_(?:TOKEN|SECRET)|AWS_SECRET_ACCESS_KEY|AWS_ACCESS_KEY_ID)=\S+/gi,
     (_, key) => `${key}=[REDACTED-SECRET]`
   );
 

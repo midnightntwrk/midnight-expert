@@ -1,6 +1,6 @@
 # Compiler Version Management
 
-> **Last verified:** 2026-09-17 against `compact` CLI 0.5.1 / compiler 0.31.1 (latest available 0.34.0) — `update`/`list`/`check`/`clean` behaviour verified against the installed toolchain.
+> **Last verified:** 2026-11-23 against `compact` CLI 0.5.1 / compiler 0.36.1 (the network-supported version and the newest published); `update`/`list`/`check` output below re-run on 0.36.1.
 
 The Compact CLI supports multiple compiler versions installed side-by-side. One version is the "default" used when `compact compile` is invoked without a `+VERSION` specifier.
 
@@ -14,12 +14,15 @@ compact update
 
 Downloads the latest compiler version and sets it as default. If already installed, no download occurs.
 
-Example output:
+Example output (the newest published compiler is 0.36.1):
 ```
-compact: aarch64-darwin -- 0.31.1 -- already installed
+compact: aarch64-darwin -- 0.36.1 -- installed
+compact: aarch64-darwin -- 0.36.1 -- default.
 ```
 
-> ⚠️ **The newest *published* compiler can outpace live-network support.** `compact update` / `compact check` report the absolute latest (currently `0.34.0`), but **`0.34.0` is not yet supported on any live network**. Pin to the latest **network-supported** version (currently `0.31.1`) for anything you intend to deploy — "latest available" is not the same as "latest supported".
+Running it again when that version is already installed skips the download and prints `-- 0.36.1 -- already installed` followed by the same `default.` line. Naming a version (`compact update 0.36.1`) prints the same two lines when that version is already installed. The platform part depends on your machine: `aarch64-darwin` on Apple Silicon, `x86_64-apple-darwin` on an Intel Mac.
+
+> ⚠️ **The newest *published* compiler can outpace live-network support.** `compact update` / `compact check` report the absolute latest (currently `0.36.1`), which can be ahead of what the networks accept. Pin to the **network-supported** version (currently `0.36.1`, on Mainnet, Preview and Preprod since ledger 9) for anything you intend to deploy — "latest available" is not the same as "latest supported". A later patch of the pinned version (`0.36.1` here) keeps the same language and runtime versions, so it's fine to use; a new minor version isn't until the matrix lists it.
 
 ### Where the network-supported version is pinned
 
@@ -57,9 +60,10 @@ Example output:
 ```
 compact: available versions
 
-→ 0.31.1 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
-  0.30.0 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
-  0.29.0 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
+→ 0.36.1 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
+  0.36.0 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
+  0.35.0 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
+  0.34.0 - x86_macos, aarch64_macos, x86_linux, aarch64_linux
 ```
 
 The arrow (`→`) indicates the current default. Each version lists available platform builds.
@@ -74,9 +78,8 @@ Example output:
 ```
 compact: installed versions
 
-→ 0.31.1
-  0.30.0
-  0.29.0
+→ 0.36.1
+  0.36.0
 ```
 
 ## Checking for Updates
@@ -87,10 +90,12 @@ compact check
 
 Queries the remote server and reports whether a newer compiler version is available. Does not download anything.
 
-Example output:
+Example output, on the pinned 0.36.1, which is also the newest published version:
 ```
-compact: aarch64-darwin -- Up to date -- 0.31.1
+compact: x86_64-apple-darwin -- Up to date -- 0.36.1
 ```
+
+When a newer compiler is published, it prints `-- Update Available -- <your version>` followed by `compact: Latest version available: <newer>.` A newer published version is not automatically network-supported, so check the pin before updating.
 
 ## Cleaning Up
 
@@ -126,18 +131,18 @@ compact clean --keep-current --cache
 
 ```bash
 # Install both versions
-compact update 0.31.1
-compact update 0.30.0
+compact update 0.36.1
+compact update 0.35.0
 
-# Now 0.30.0 is default (most recently updated)
+# Now 0.35.0 is default (most recently updated)
 # Compile with default
 compact compile src/contract.compact build/
 
 # Compile with a specific version without changing default
-compact compile +0.31.1 src/contract.compact build/
+compact compile +0.36.1 src/contract.compact build/
 
 # Switch default back
-compact update 0.31.1
+compact update 0.36.1
 ```
 
 ### Pin a Project to a Specific Version

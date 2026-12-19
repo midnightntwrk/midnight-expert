@@ -7,7 +7,7 @@ After running the scaffolder (`node <plugin>/skills/compact-init-project/scripts
 ```
 <name>/
 ├── contract/
-│   ├── <name>.compact                # Contract source stub (pragma language_version 0.23) — you write this
+│   ├── <name>.compact                # Contract source stub (pragma language_version 0.28) — you write this
 │   └── index.ts                      # Exports the compiled contract + zkConfigPath
 │   └── witnesses.ts                  # ONLY when scaffolded with --witnesses (private-state + witness stubs)
 ├── src/
@@ -47,7 +47,7 @@ The scaffolded `contract/<name>.compact` is a TODO placeholder with a commented 
 replace it with your contract, for example:
 
 ```compact
-pragma language_version 0.23;
+pragma language_version 0.28;
 
 import CompactStandardLibrary;
 
@@ -104,8 +104,8 @@ newer releases.
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| Compact language | 0.23 | `pragma language_version 0.23` in the contract stub |
-| Compact compiler | 0.31.1 | `compact update` to change |
+| Compact language | 0.28 | `pragma language_version 0.28` in the contract stub |
+| Compact compiler | 0.36.1 | `compact update 0.36.1` to change |
 | Node.js | 22+ required | https://nodejs.org/ |
 | Yarn | 4 (via Corepack) | `npm install` also works |
 
@@ -117,10 +117,12 @@ newer releases.
 | Indexer | `midnightntwrk/indexer-standalone:4.3.3` | 8088 |
 | Node | `midnightntwrk/midnight-node:1.0.0` (`CFG_PRESET=dev`) | 9944 |
 
-> Note: this local network runs `midnight-node:1.0.0` and `indexer-standalone:4.3.3` (the indexer is
-> supplied a dummy `BLOCKFROST_ID` so it runs key-less). These are **newer** than the caps the
-> `midnight-tooling:devnet` version resolver applies for its shared devnet — see that skill's
-> `version-resolution.md`.
+> ⚠️ This local network runs the ledger 8 images (`midnight-node:1.0.0`, `indexer-standalone:4.3.3`,
+> `proof-server:8.1.0`), and the template's packages (midnight-js 4.1.1, wallet SDK 1.2.0) are ledger 8
+> too. Mainnet, Preview, Preprod and the `midnight-tooling:devnet` resolver (node `2.1.x`, indexer
+> `4.4.x`, proof server `9.0.x`) are all on ledger 9, so a generated project can't deploy to them.
+> The template is not being moved here: mnkit in midnightntwrk/midnight-examples replaces it once it
+> is published on npm. Until then, see the warning at the top of `new-example-workflow.md`.
 
 ## Network Endpoints
 

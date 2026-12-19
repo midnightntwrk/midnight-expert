@@ -18,7 +18,7 @@ export default class Deploy extends BaseCommand {
 		}),
 	};
 
-	async run(): Promise<void> {
+	async run(): Promise<unknown> {
 		const { flags } = await this.parse(Deploy);
 		const walletData = getWallet(flags.wallet);
 
@@ -27,13 +27,7 @@ export default class Deploy extends BaseCommand {
 			await withSpinner("Syncing...", () => waitForFunds(ctx.facade));
 
 			const providers = await withSpinner("Configuring providers...", () =>
-				createProviders(
-					ctx.facade,
-					ctx.shieldedSecretKeys,
-					ctx.dustSecretKey,
-					ctx.keystore,
-					`${CONTRACT_NAME}-private-state`,
-				),
+				createProviders(ctx.facade, ctx.keystore, `${CONTRACT_NAME}-private-state`),
 			);
 
 			const result = await deploy(providers, {});
@@ -45,11 +39,11 @@ export default class Deploy extends BaseCommand {
 				this.log(`  Block:        ${result.blockHeight.toString()}`);
 			}
 
-			this.outputResult({
+			return {
 				contractAddress: result.contractAddress,
 				txId: result.txId,
 				blockHeight: result.blockHeight.toString(),
-			});
+			};
 		} finally {
 			await ctx.facade.stop();
 		}

@@ -72,8 +72,8 @@ When the CLI already exists:
 1. **Read the existing code** to understand the current state. Start with `package.json` for dependencies and config, then `src/base-command.ts` for the shared patterns, then the relevant files for the user's request.
 2. **Consult skill references** for the specific area of work. The `compact-cli-dev:core` skill lists reference docs:
    - `references/oclif-patterns.md` — command structure, BaseCommand, `--json`, topic grouping
-   - `references/wallet-management.md` — HD derivation, WalletFacade, seed format, persistence
-   - `references/provider-setup.md` — the 6-provider bundle, `createProviders()`, network config
+   - `references/wallet-management.md` — seed derivation, WalletFacade, seed format, persistence
+   - `references/provider-setup.md` — the provider bundle, `createProviders()`, network config
    - `references/contract-lifecycle.md` — CompiledContract, deploy, join, calling circuits, querying state
    - `references/error-handling.md` — error classification, ErrorCode enum, formatError, adding new codes
 3. **Follow the patterns** established in the existing codebase. Every command extends `BaseCommand`. Every command uses `Args` and `Flags` from `@oclif/core`. Topic grouping is determined by directory structure under `src/commands/`.
@@ -102,6 +102,6 @@ Fix any errors or warnings before reporting the work as complete. Do not skip va
 - **Never read template files from the plugin.** Use the `/compact-cli-dev:init` command to scaffold from the template. The template engine handles variable substitution and file generation.
 - **Never guess at Midnight SDK patterns.** Load skill references and consult them. The Midnight SDK has specific APIs for providers, wallets, contracts, and transactions that must be used correctly.
 - **Never skip validation.** Every change must pass Biome, TypeScript, and Vitest checks before being presented as complete.
-- **Follow Oclif conventions.** Every command extends `BaseCommand`, uses `Args`/`Flags` from `@oclif/core`, supports `--json` output via `this.jsonEnabled` and `this.outputResult()`, and uses topic grouping via directory structure.
+- **Follow Oclif conventions.** Every command extends `BaseCommand`, uses `Args`/`Flags` from `@oclif/core`, supports `--json` by guarding human output with `this.jsonEnabled()` and returning its result from `run()`, and uses topic grouping via directory structure.
 - **Follow error handling patterns.** Use the `ErrorCode` enum and `formatError` utility from `src/lib/errors.ts`. Classify errors correctly (network, wallet, contract, config, etc.). Consult `references/error-handling.md` for the full pattern.
 - **Use existing lib modules.** Before writing new utility code, check if the functionality already exists in `src/lib/`. The CLI includes modules for wallets, providers, funding, contracts, config, errors, progress, and constants.
