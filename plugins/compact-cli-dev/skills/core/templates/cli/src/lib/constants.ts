@@ -16,12 +16,12 @@ export const SEED_LENGTH = 64; // hex chars = 32 bytes
 // Local devnet private-state encryption. The level private-state provider
 // encrypts persisted private state at rest; on a throwaway local devnet a fixed
 // dev password is fine. Replace with a real secret for any non-local network.
-// Midnight.js 5 rejects a password with fewer than three of: uppercase letters,
-// lowercase letters, digits, special characters.
+// Midnight.js 6 rejects a password shorter than 16 characters or with fewer than
+// three of: uppercase letters, lowercase letters, digits, special characters.
 export const LOCAL_PRIVATE_STATE_PASSWORD = "Midnight-Local-Devnet-1";
 
 // Transactions: how long a built transaction stays valid, in seconds. Midnight.js
-// 5 reads it from the providers' `config.ttlSeconds`; the wallet uses it too.
+// 6 reads it from the providers' `config.ttlSeconds`; the wallet uses it too.
 export const TX_TTL_SECONDS = 30 * 60;
 
 // Fees
