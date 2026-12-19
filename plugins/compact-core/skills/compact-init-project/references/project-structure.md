@@ -7,7 +7,7 @@ After running the scaffolder (`node <plugin>/skills/compact-init-project/scripts
 ```
 <name>/
 ├── contract/
-│   ├── <name>.compact                # Contract source stub (pragma language_version 0.28) — you write this
+│   ├── <name>.compact                # Contract source stub (pragma language_version 0.29) — you write this
 │   └── index.ts                      # Exports the compiled contract + zkConfigPath
 │   └── witnesses.ts                  # ONLY when scaffolded with --witnesses (private-state + witness stubs)
 ├── src/
@@ -47,7 +47,7 @@ The scaffolded `contract/<name>.compact` is a TODO placeholder with a commented 
 replace it with your contract, for example:
 
 ```compact
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 import CompactStandardLibrary;
 
@@ -104,8 +104,8 @@ newer releases.
 
 | Component | Version | Notes |
 |-----------|---------|-------|
-| Compact language | 0.28 | `pragma language_version 0.28` in the contract stub |
-| Compact compiler | 0.36.1 | `compact update 0.36.1` to change |
+| Compact language | 0.29 | `pragma language_version 0.29` in the contract stub |
+| Compact compiler | 0.37.0 | `compact update 0.37.0` to change |
 | Node.js | 22+ required | https://nodejs.org/ |
 | Yarn | 4 (via Corepack) | `npm install` also works |
 

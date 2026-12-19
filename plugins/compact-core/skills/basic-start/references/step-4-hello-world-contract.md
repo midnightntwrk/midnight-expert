@@ -13,7 +13,7 @@ The full Compact contract lifecycle works: write, compile, deploy to the devnet,
 **4.1. Write the contract.** Create `contracts/hello-world.compact`:
 
 ```compact
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 export ledger message: Opaque<"string">;
 

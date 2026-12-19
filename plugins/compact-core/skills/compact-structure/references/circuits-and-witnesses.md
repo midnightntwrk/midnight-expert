@@ -238,7 +238,7 @@ For larger contracts, split code across files using `include`:
 
 ```compact
 // main.compact
-pragma language_version 0.28;
+pragma language_version 0.29;
 import CompactStandardLibrary;
 
 include "ledger";

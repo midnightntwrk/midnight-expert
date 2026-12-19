@@ -22,7 +22,7 @@ Create `contracts/ticket.compact`:
 //   - Once used, a nullifier prevents reuse
 //   - An observer cannot link a used ticket to the original issuance
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 import CompactStandardLibrary;
 
