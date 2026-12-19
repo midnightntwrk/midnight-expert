@@ -1,4 +1,4 @@
-import type { WitnessContext } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import type { WitnessContext } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import type { Ledger, Witnesses } from "./managed/ticket/contract/index.js";
 import crypto from "node:crypto";
 

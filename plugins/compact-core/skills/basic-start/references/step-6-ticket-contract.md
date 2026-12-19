@@ -140,7 +140,7 @@ Full compile (with ZK keys) since we deploy this contract. `contracts/managed/ti
 Create `contracts/ticket-witnesses.ts`. The secret and randomness never leave this machine; `get_ticket_path` reads the Merkle path from the current public ledger:
 
 ```typescript
-import type { WitnessContext } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import type { WitnessContext } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import type { Ledger, Witnesses } from "./managed/ticket/contract/index.js";
 import crypto from "node:crypto";
 
@@ -175,7 +175,7 @@ export const ticketWitnesses: Witnesses<TicketPrivateState> = {
 Then bind the contract to its witnesses and keys in `contracts/ticket.ts`:
 
 ```typescript
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Contract } from "./managed/ticket/contract/index.js";
@@ -197,8 +197,8 @@ export const CompiledTicket = CompiledContract.make("Ticket", Contract).pipe(
 Create `src/ticket.ts`. It reuses `src/wallet.ts` and `src/providers.ts` from Steps 3-4:
 
 ```typescript
-import { deployContract, submitCallTx } from "@midnight-ntwrk/midnight-js-contracts";
-import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import { deployContract, submitCallTx } from "@midnightntwrk/midnight-js-contracts";
+import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { GENESIS_SEED, openWallet } from "./wallet.js";
 import { buildProviders } from "./providers.js";
 import { CompiledTicket, createTicketState, ledger, zkConfigPath } from "../contracts/ticket.js";
