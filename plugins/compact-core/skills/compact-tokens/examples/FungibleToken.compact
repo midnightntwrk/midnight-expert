@@ -394,11 +394,11 @@ module FungibleToken {
     // Two-level map check: first verify the owner exists in _allowances, then verify
     // the spender exists within that owner's sub-map. Both must be disclosed for
     // Merkle-tree verification.
-    if (!_allowances.member(disclose(owner)) || !_allowances.lookup(owner).member(disclose(spender))) {
+    if (!_allowances.member(disclose(owner)) || !_allowances.lookup(disclose(owner)).member(disclose(spender))) {
       return 0;
     }
 
-    return _allowances.lookup(owner).lookup(disclose(spender));
+    return _allowances.lookup(disclose(owner)).lookup(disclose(spender));
   }
 
   /**
@@ -650,7 +650,7 @@ module FungibleToken {
     }
     // LIMITATION: No events -- in ERC20, this would emit an Approval event. Compact cannot emit events,
     // so off-chain services must poll the ledger state to detect allowance changes.
-    _allowances.lookup(owner).insert(disclose(spender), disclose(value));
+    _allowances.lookup(disclose(owner)).insert(disclose(spender), disclose(value));
   }
 
   /**
@@ -671,11 +671,11 @@ module FungibleToken {
     Initializable_assertInitialized();
     // Verify the allowance exists at all before trying to read it
     assert((_allowances.member(disclose(owner)) &&
-            _allowances.lookup(owner).member(disclose(spender))),
+            _allowances.lookup(disclose(owner)).member(disclose(spender))),
            "FungibleToken: insufficient allowance"
            );
 
-    const currentAllowance = _allowances.lookup(owner).lookup(disclose(spender));
+    const currentAllowance = _allowances.lookup(disclose(owner)).lookup(disclose(spender));
     // MAX_UINT128 represents "infinite" allowance (same convention as ERC20's type(uint256).max).
     // If the owner approved MAX_UINT128, the allowance is never decremented -- this saves
     // circuit rows and allows a "set once, spend forever" pattern.

@@ -509,8 +509,8 @@ module NonFungibleToken {
     // lookup failures. First check if the owner has any operator approvals,
     // then check if the specific operator entry exists.
     if (_operatorApprovals.member(disclose(owner)) &&
-        _operatorApprovals.lookup(owner).member(disclose(operator))) {
-      return _operatorApprovals.lookup(owner).lookup(disclose(operator));
+        _operatorApprovals.lookup(disclose(owner)).member(disclose(operator))) {
+      return _operatorApprovals.lookup(disclose(owner)).lookup(disclose(operator));
     } else {
       return false;
     }
@@ -908,7 +908,7 @@ module NonFungibleToken {
       _operatorApprovals.insert(disclose(owner), default<Map<UserPublicKey, Boolean>>);
     }
 
-    _operatorApprovals.lookup(owner).insert(disclose(operator), disclose(approved));
+    _operatorApprovals.lookup(disclose(owner)).insert(disclose(operator), disclose(approved));
   }
 
   /**
