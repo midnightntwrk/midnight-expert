@@ -1,6 +1,6 @@
 {
   "name": "midnight-cast",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Live-network diagnosis for Midnight through the read-only midnight-cast MCP server: network health and versions, error decoding, transactions, contracts, DUST, wallet readiness, and working code from Midnight's official examples, on preview, preprod and mainnet.",
   "author": {
     "name": "Midnight Foundation"

@@ -18,7 +18,7 @@ claude plugin install --scope user midnight-cast@midnight-expert
 
 ## MCP server
 
-The plugin starts `npx -y midnight-cast@0.2.0 mcp` (Node.js 20 or later). Every tool
+The plugin starts `npx -y midnight-cast@0.3.0 mcp` (Node.js 20 or later). Every tool
 returns the same JSON envelope (`ok`, `data`, a structured `error`, `warnings`, and
 `next`, the follow-up steps an expert would take), so an agent can follow a diagnosis
 step by step.
@@ -79,9 +79,9 @@ may query.
 
 ## Evals
 
-`evals/` holds five `claude plugin eval` cases with mocked tools: an old toolkit on the
+`evals/` holds six `claude plugin eval` cases with mocked tools: an old toolkit on the
 current runtime, a missing Blockfrost project ID, indexer lag, a DUST validity-window
-rejection, and working code for DUST sponsorship. Each checks that the agent calls the
+rejection, working code for DUST sponsorship, and a sponsor wallet with no DUST. Each checks that the agent calls the
 right midnight-cast tool and reaches the right answer.
 
 ```bash

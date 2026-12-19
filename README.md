@@ -31,7 +31,7 @@ Run this in your terminal and follow the prompts:
 curl -fsSL https://raw.githubusercontent.com/midnightntwrk/midnight-expert/stable/scripts/install.sh | bash
 ```
 
-The installer checks for Claude Code and Node.js, registers the marketplace from the `stable` branch, and installs all 16 plugins for your user. If you already have the marketplace from the old `midnightntwrk.expert` address, it stops and tells you how to migrate.
+The installer checks for Claude Code and Node.js, registers the marketplace from the `stable` branch, and installs all 17 plugins for your user. If you already have the marketplace from the old `midnightntwrk.expert` address, it stops and tells you how to migrate.
 
 ### Install from within Claude Code
 
