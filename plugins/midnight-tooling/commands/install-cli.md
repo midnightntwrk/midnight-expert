@@ -114,7 +114,7 @@ compact check 2>&1
    - A **later patch** of `$NETWORK_COMPILER` has the same major and minor version and a higher patch, for example `0.37.1` for `0.37.0`. It keeps the same language and runtime versions, so treat it as supported, the same way the compact-core `SessionStart` hook does.
    - If `compact check` reports a later patch of `$NETWORK_COMPILER`: tell the user it is a patch release with the same language and runtime versions, safe to use, and offer to install it.
    - If `compact check` reports any other compiler newer than `$NETWORK_COMPILER`: tell the user it is published but **not yet network-supported**, and do not offer to install it. Link the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix).
-   - If the current default compiler is neither `$NETWORK_COMPILER` nor a later patch of it: offer to run `compact update "$NETWORK_COMPILER"`
+   - If the current default compiler is neither `$NETWORK_COMPILER` nor a later patch of it: offer to run `compact update "$NETWORK_COMPILER"`. If its minor version differs (for example `0.36.1` to `0.37.0`), first tell the user what the move breaks; see **Crossing a minor version** in Step 3D.
    - If the default compiler is `$NETWORK_COMPILER` or a later patch of it, and no CLI update is available: report that everything is current
 
 4. If updates are applied, verify the new versions, then run the check in Step 3D.
@@ -238,6 +238,13 @@ Compare the first field of the reported version (0.36.0 and later add the commit
 - **Match:** report "compiler `<version>` is the current network-supported version".
 - **Later patch** (same major and minor, higher patch, for example `0.37.1` for `0.37.0`): report that it is a patch release of the network-supported version with the same language and runtime versions. No action needed.
 - **Mismatch** (anything else): warn clearly. The installed compiler may not be accepted by Preview, Preprod, or Mainnet, and contracts compiled with it can pass every local check yet fail at deploy. Offer to run `compact update "$NETWORK_COMPILER"` (with `--directory` for project-local installs) and link the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix).
+
+**Crossing a minor version.** Before offering `compact update` to a compiler whose minor version differs from the installed one (for example `0.36.1` to `0.37.0`), tell the user that changing the global default affects every project on the machine:
+
+- The language version changes (`compact compile --language-version`: `0.28.0` on 0.36, `0.29.0` on 0.37), so contracts with an exact pragma such as `pragma language_version 0.28;` stop compiling until the pragma is updated.
+- The generated code needs a different `compact-runtime` (`0.21.0` on 0.36, `0.22.0` on 0.37), and each Midnight.js major accepts only its own: Midnight.js 5 (`@midnight-ntwrk`, up to 5.0.1) refuses 0.37 output and Midnight.js 6 (`@midnightntwrk`) refuses 0.36 output, both with `EraMismatchError`. A project has to move its Midnight.js packages with the compiler.
+
+If the user has a project that must stay on the old toolchain for now, offer a project-local install for the new version instead (`compact --directory "$PWD/.compact" update "$NETWORK_COMPILER"`), and leave the global default alone.
 
 Do not skip this step because the install "succeeded"; a successful download of the wrong version is exactly the case it exists to catch.
 
