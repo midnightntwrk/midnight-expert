@@ -1,5 +1,5 @@
 // Copyright 2025 Brick Towers
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // SECURE PATTERN — witness-derived identity (auth); ownPublicKey() retained
 // ONLY for safe token routing to the caller. Authorization gates (the

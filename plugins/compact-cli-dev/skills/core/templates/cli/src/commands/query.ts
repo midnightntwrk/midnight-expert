@@ -27,8 +27,8 @@ export default class Query extends BaseCommand {
 		//
 		//   import { loadDeployedContracts } from "../lib/contract.js";
 		//   import { DEVNET_CONFIG } from "../lib/config.js";
-		//   import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-		//   import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+		//   import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+		//   import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 		//   import { ledger } from "@midnight-ntwrk/counter-contract";
 		//
 		//   const address = flags.address ?? loadDeployedContracts().counter?.address;
@@ -36,7 +36,7 @@ export default class Query extends BaseCommand {
 		//   const publicDataProvider = indexerPublicDataProvider(DEVNET_CONFIG.indexer, DEVNET_CONFIG.indexerWS);
 		//   const read = await publicDataProvider.queryContractState(address);
 		//
-		//   // Midnight.js 5 returns the serialized state tagged with the ledger era
+		//   // Midnight.js 6 returns the serialized state tagged with the ledger era
 		//   // that wrote it. A contract deployed on ledger 9 decodes with v9.
 		//   if (!read) throw new Error(`No contract state found at ${address}.`);
 		//   const ledgerState = ledger(read.contractState.deserialize({ v9: ContractState }).data);

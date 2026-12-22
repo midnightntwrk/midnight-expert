@@ -200,7 +200,7 @@ export circuit _approve(
     _allowances.insert(disclose(owner),
       default<Map<Either<ZswapCoinPublicKey, ContractAddress>, Uint<128>>>);
   }
-  _allowances.lookup(owner).insert(disclose(spender), disclose(value));
+  _allowances.lookup(disclose(owner)).insert(disclose(spender), disclose(value));
 }
 ```
 
@@ -231,7 +231,7 @@ export circuit _setApprovalForAll(
     _operatorApprovals.insert(disclose(owner),
       default<Map<Either<ZswapCoinPublicKey, ContractAddress>, Boolean>>);
   }
-  _operatorApprovals.lookup(owner).insert(disclose(operator), disclose(approved));
+  _operatorApprovals.lookup(disclose(owner)).insert(disclose(operator), disclose(approved));
 }
 ```
 
@@ -311,6 +311,8 @@ export circuit transfer(to: Either<ZswapCoinPublicKey, ContractAddress>,
 ```
 
 Import paths resolve through `node_modules`. In a typical project layout, prefix the path with the submodule location: `"./compact-contracts/node_modules/@openzeppelin/compact-contracts/src/token/FungibleToken"`.
+
+> **On compiler 0.37.0 the published package doesn't compile.** `@openzeppelin/compact-contracts` 0.4.1 (`latest`) and 0.5.0-rc.1 (`beta`) both pass an undisclosed outer key to a nested `Map` (`_allowances.lookup(canonOwner)` in FungibleToken's `allowance` and `_approve`). Compiler 0.36.1 accepted that, but 0.37.0 fails with `potential witness-value disclosure must be declared but is not`. Until a release compiles on 0.37.0, wrap those outer keys in `disclose()` in your copy, as this skill's `examples/` modules do. It changes no circuit. See "Disclosing Nested Keys" in `compact-ledger`'s `references/types-and-operations.md`.
 
 ### Initializable Guard
 

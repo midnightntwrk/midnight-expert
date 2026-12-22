@@ -14,7 +14,7 @@ A step-by-step procedural guide that takes you from zero to a working Midnight D
 
 Before starting, ensure:
 - **Docker** is running (`docker info` should succeed)
-- **Node.js 22.12+** is installed (`node --version`); midnight-js 5 and testkit-js 5 require it
+- **Node.js 22.12+** is installed (`node --version`); midnight-js 6 and testkit-js 6 require it
 - **Compact CLI** is installed (`compact --version`) — if not, use `/midnight-tooling:install-cli`
 
 Run `/midnight-tooling:doctor` to check all prerequisites at once.

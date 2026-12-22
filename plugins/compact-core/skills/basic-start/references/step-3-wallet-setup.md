@@ -4,7 +4,7 @@
 
 ### What this verifies
 
-Wallet creation, NIGHT funding from the genesis wallet, and DUST registration all work on the local devnet, using the Midnight SDK (midnight-js 5.0.1, wallet SDK 2.0.1, testkit-js 5.0.1).
+Wallet creation, NIGHT funding from the genesis wallet, and DUST registration all work on the local devnet, using the Midnight SDK (midnight-js 6.0.0, wallet SDK 2.0.1, testkit-js 6.0.0).
 
 ### Procedure
 
@@ -22,16 +22,16 @@ Wallet creation, NIGHT funding from the genesis wallet, and DUST registration al
        "node": ">=22.12.0"
      },
      "dependencies": {
-       "@midnight-ntwrk/compact-runtime": "0.21.0",
-       "@midnight-ntwrk/midnight-js-contracts": "5.0.1",
-       "@midnight-ntwrk/midnight-js-http-client-proof-provider": "5.0.1",
-       "@midnight-ntwrk/midnight-js-indexer-public-data-provider": "5.0.1",
-       "@midnight-ntwrk/midnight-js-level-private-state-provider": "5.0.1",
-       "@midnight-ntwrk/midnight-js-node-zk-config-provider": "5.0.1",
-       "@midnight-ntwrk/midnight-js-protocol": "5.0.1",
-       "@midnight-ntwrk/midnight-js-types": "5.0.1",
-       "@midnight-ntwrk/midnight-js-utils": "5.0.1",
-       "@midnight-ntwrk/testkit-js": "5.0.1",
+       "@midnight-ntwrk/compact-runtime": "0.22.0",
+       "@midnightntwrk/midnight-js-contracts": "6.0.0",
+       "@midnightntwrk/midnight-js-http-client-proof-provider": "6.0.0",
+       "@midnightntwrk/midnight-js-indexer-public-data-provider": "6.0.0",
+       "@midnightntwrk/midnight-js-level-private-state-provider": "6.0.0",
+       "@midnightntwrk/midnight-js-node-zk-config-provider": "6.0.0",
+       "@midnightntwrk/midnight-js-protocol": "6.0.0",
+       "@midnightntwrk/midnight-js-types": "6.0.0",
+       "@midnightntwrk/midnight-js-utils": "6.0.0",
+       "@midnightntwrk/testkit-js": "6.0.0",
        "@midnightntwrk/wallet-sdk": "2.0.1",
        "pino": "^9.0.0",
        "rxjs": "^7.8.2",
@@ -53,7 +53,7 @@ Wallet creation, NIGHT funding from the genesis wallet, and DUST registration al
       npm install
    ```
 
-   These are the versions the networks' support matrix lists for ledger 9 (Mainnet, Preview and Preprod). midnight-js 5 refuses to deploy a contract whose ledger doesn't match the network's, so keep them together.
+   These are the versions the networks' support matrix lists for ledger 9 (Mainnet, Preview and Preprod). midnight-js 6 refuses to deploy a contract whose ledger doesn't match the network's, and refuses artifacts built for another `compact-runtime` (a contract compiled with 0.36 fails with `EraMismatchError`, reason `unknown-artifact-runtime-version`), so keep them together and compile with 0.37.0.
 
 3. **Write the shared wallet helper.** Create `src/wallet.ts`. Every later step imports it: it holds the devnet endpoints, builds and syncs a wallet from a seed, and waits for a balance.
 
@@ -67,8 +67,8 @@ Wallet creation, NIGHT funding from the genesis wallet, and DUST registration al
      logger as testkitLogger,
      syncWallet,
      type EnvironmentConfiguration,
-   } from "@midnight-ntwrk/testkit-js";
-   import { unshieldedToken } from "@midnight-ntwrk/midnight-js-protocol/v9";
+   } from "@midnightntwrk/testkit-js";
+   import { unshieldedToken } from "@midnightntwrk/midnight-js-protocol/v9";
    import type { FacadeState } from "@midnightntwrk/wallet-sdk";
    import pino from "pino";
    import * as Rx from "rxjs";

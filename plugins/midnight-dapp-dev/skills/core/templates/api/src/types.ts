@@ -1,4 +1,4 @@
-import type { MidnightProviders } from "@midnight-ntwrk/midnight-js-types";
+import type { MidnightProviders } from "@midnightntwrk/midnight-js-types";
 
 /**
  * Replace these placeholder types with your contract's actual types.

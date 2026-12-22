@@ -4,7 +4,7 @@ Complete reference for the Midnight transaction lifecycle: from circuit call con
 
 ## Pipeline Overview
 
-Every contract interaction follows a five-stage pipeline. Midnight.js 5 passes the transaction between stages as a handle tagged with its ledger era (`v9` on every network today), and checks before it starts that the proof, wallet and midnight providers all list that era in `supportedEras`:
+Every contract interaction follows a five-stage pipeline. Midnight.js 6 passes the transaction between stages as a handle tagged with its ledger era (`v9` on every network today), and checks before it starts that the proof, wallet and midnight providers all list that era in `supportedEras`:
 
 ```
 1. Build         2. Prove          3. Balance        4. Submit         5. Finalize
@@ -22,7 +22,7 @@ Every contract interaction follows a five-stage pipeline. Midnight.js 5 passes t
 Constructs the transaction by executing the circuit logic and witness functions locally:
 
 ```typescript
-import { createUnprovenCallTx } from "@midnight-ntwrk/midnight-js-contracts";
+import { createUnprovenCallTx } from "@midnightntwrk/midnight-js-contracts";
 
 const unproven = await createUnprovenCallTx(providers, {
   compiledContract,               // the CompiledContract
@@ -137,7 +137,7 @@ import {
   createUnprovenCallTx,
   submitCallTx,
   submitCallTxAsync,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 
 const options = {
   compiledContract,
@@ -169,11 +169,11 @@ Advantages:
 Contract deployment follows a similar pipeline with a dedicated function:
 
 ```typescript
-import { deployContract } from "@midnight-ntwrk/midnight-js-contracts";
+import { deployContract } from "@midnightntwrk/midnight-js-contracts";
 
 // Performs all 5 stages for the deployment transaction.
 // compiledContract comes from CompiledContract.make(...) in
-// @midnight-ntwrk/midnight-js-protocol/v9/compact-js.
+// @midnightntwrk/midnight-js-protocol/v9/compact-js.
 const deployed = await deployContract(providers, {
   compiledContract,
   privateStateId: "myState",
@@ -201,14 +201,14 @@ The deployment transaction:
 
 | Stage | Error Type | Common Causes |
 |-------|-----------|---------------|
-| Build | Witness execution error, `EraMismatchError` | Private state missing, witness logic error, type mismatch; artifacts compiled with toolchain 0.31.x (ledger 8) |
+| Build | Witness execution error, `EraMismatchError` | Private state missing, witness logic error, type mismatch; artifacts compiled with toolchain 0.31.x (ledger 8) or 0.36.x (`compact-runtime` 0.21.0) |
 | Prove | Proof generation failure, `ProviderEraUnsupportedError` | Proof server not running or older than 9.0.2, circuit too complex, timeout; a provider that does not serve `v9` |
 | Balance | Balancing failure | Not enough DUST, wallet not synced, wallet disconnected |
 | Submit | Submission rejection | Invalid transaction, node unreachable, nonce conflict |
 | Finalize | `TxFailedError`, `WatchTimeoutError` | Transaction failed on-chain; network congestion, transaction dropped, indexer lag |
 
 ```typescript
-import { EraMismatchError, TxFailedError } from "@midnight-ntwrk/midnight-js-contracts";
+import { EraMismatchError, TxFailedError } from "@midnightntwrk/midnight-js-contracts";
 
 try {
   const txData = await deployed.callTx.myCircuit(arg);
@@ -217,7 +217,7 @@ try {
     // Transaction was submitted but failed on-chain; error.record has the details
     console.error("On-chain failure:", error.record.status);
   } else if (error instanceof EraMismatchError) {
-    // Wrong ledger era, e.g. contract compiled with toolchain 0.31.x
+    // Wrong ledger era or runtime, e.g. contract compiled with toolchain 0.31.x or 0.36.x
     console.error("Era mismatch:", error.reason);
   } else if (error.message?.includes("proof")) {
     // Proof generation failed
