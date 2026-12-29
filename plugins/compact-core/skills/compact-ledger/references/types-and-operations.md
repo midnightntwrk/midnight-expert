@@ -410,6 +410,23 @@ export circuit setup(): [] {
 }
 ```
 
+### Disclosing Nested Keys
+
+Every key in the chain is an argument to a ledger operation, the outer one included. On compiler 0.37.0, an outer key that comes from a circuit parameter or a witness needs `disclose()` like the inner one. Compiler 0.36.1 let an undisclosed outer key through in `m.lookup(k).lookup(...)`, `m.lookup(k).member(...)` and `m.lookup(k).insert(...)`, so code that compiled on 0.36.1 can fail on 0.37.0 with `potential witness-value disclosure must be declared but is not`, pointing at `the argument to lookup`. Adding `disclose()` only declares a disclosure that was already happening, since the key went to the ledger operation either way: built on 0.36.1, the compact-examples token modules give the same circuits and keys with and without it.
+
+```compact
+export ledger allowances: Map<Bytes<32>, Map<Bytes<32>, Uint<128>>>;
+
+export circuit allowance(owner: Bytes<32>, spender: Bytes<32>): Uint<128> {
+  // Compiler 0.37.0 rejects allowances.lookup(owner) here; 0.36.1 accepted it.
+  if (!allowances.member(disclose(owner)) ||
+      !allowances.lookup(disclose(owner)).member(disclose(spender))) {
+    return 0;
+  }
+  return allowances.lookup(disclose(owner)).lookup(disclose(spender));
+}
+```
+
 The `default<V>` expression creates an empty/zero value for any ledger state type:
 - `default<Counter>` -- Counter at 0
 - `default<Map<K, V>>` -- Empty map

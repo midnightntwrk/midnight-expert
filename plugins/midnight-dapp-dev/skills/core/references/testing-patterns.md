@@ -316,7 +316,7 @@ Components that consume wallet or provider context must be wrapped in the
 appropriate providers during testing. Use the TestConsumer pattern.
 
 The mock factories below follow the same pattern as `createMockConnectedApi()` — each returns
-an object matching the corresponding provider interface from `@midnight-ntwrk/midnight-js-types`:
+an object matching the corresponding provider interface from `@midnightntwrk/midnight-js-types`:
 
 ```typescript
 function createMockPublicDataProvider(): PublicDataProvider {
@@ -336,7 +336,7 @@ function createMockZkConfigProvider(): ZKConfigProvider<string> {
   } as unknown as ZKConfigProvider<string>;
 }
 
-// Midnight.js 5 providers declare the ledger eras they serve.
+// Midnight.js 6 providers declare the ledger eras they serve.
 function createMockProofProvider(): ProofProvider {
   return { supportedEras: ['v9'], proveTx: vi.fn() } as unknown as ProofProvider;
 }
@@ -356,7 +356,7 @@ function createMockMidnightProvider(): MidnightProvider {
 }
 
 function createMockPrivateStateProvider(): PrivateStateProvider<string, unknown> {
-  // Partial mock. Midnight.js 5 scopes private state per contract, so stub
+  // Partial mock. Midnight.js 6 scopes private state per contract, so stub
   // forContract() and the methods on what it returns. Cast via `as unknown` so
   // TypeScript does not flag the members left out (clearAll, the signing-key
   // and export/import methods); add stubs if a test exercises them.

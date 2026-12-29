@@ -13,7 +13,7 @@ The full Compact contract lifecycle works: write, compile, deploy to the devnet,
 **4.1. Write the contract.** Create `contracts/hello-world.compact`:
 
 ```compact
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 export ledger message: Opaque<"string">;
 
@@ -37,7 +37,7 @@ compact compile contracts/hello-world.compact contracts/managed/hello-world
 **4.3. Bind the compiled contract.** Create `contracts/hello-world.ts`. It wraps the generated `Contract` class in a `CompiledContract` with its keys and (no) witnesses:
 
 ```typescript
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { Contract } from "./managed/hello-world/contract/index.js";
@@ -56,11 +56,11 @@ export const CompiledHelloWorld = CompiledContract.make("HelloWorld", Contract).
 **4.4. Write the providers helper.** Create `src/providers.ts`. midnight-js needs these to deploy and call a contract, and Step 6 reuses it:
 
 ```typescript
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
-import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
-import { levelPrivateStateProvider } from "@midnight-ntwrk/midnight-js-level-private-state-provider";
-import type { MidnightWalletProvider } from "@midnight-ntwrk/testkit-js";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
+import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
+import { levelPrivateStateProvider } from "@midnightntwrk/midnight-js-level-private-state-provider";
+import type { MidnightWalletProvider } from "@midnightntwrk/testkit-js";
 import { env } from "./wallet.js";
 
 // The providers midnight-js needs to deploy and call a contract. The wallet
@@ -87,8 +87,8 @@ export function buildProviders<K extends string>(wallet: MidnightWalletProvider,
 **4.5. Deploy, call and read back.** Create `src/hello-world.ts`:
 
 ```typescript
-import { deployContract, submitCallTx } from "@midnight-ntwrk/midnight-js-contracts";
-import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import { deployContract, submitCallTx } from "@midnightntwrk/midnight-js-contracts";
+import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { GENESIS_SEED, openWallet } from "./wallet.js";
 import { buildProviders } from "./providers.js";
 import { CompiledHelloWorld, ledger, zkConfigPath } from "../contracts/hello-world.js";

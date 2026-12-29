@@ -1,15 +1,15 @@
-import type { ProvableCircuitId } from "@midnight-ntwrk/compact-js";
-import type { ContractProviders } from "@midnight-ntwrk/midnight-js-contracts";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { levelPrivateStateProvider } from "@midnight-ntwrk/midnight-js-level-private-state-provider";
-import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
+import type { ProvableCircuitId } from "@midnightntwrk/compact-js";
+import type { ContractProviders } from "@midnightntwrk/midnight-js-contracts";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { levelPrivateStateProvider } from "@midnightntwrk/midnight-js-level-private-state-provider";
+import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 import {
 	type MidnightProvider,
 	type WalletProvider,
 	createLedger9MidnightProvider,
 	createLedger9WalletProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import {
 	type UnshieldedKeystore,
 	type WalletFacade,
@@ -85,7 +85,7 @@ export async function createProviders(
 		proofProvider: httpClientProofProvider(DEVNET_CONFIG.proofServer, zkConfigProvider),
 		walletProvider,
 		midnightProvider,
-		// Midnight.js 5 takes the network ID and the transaction lifetime here,
+		// Midnight.js 6 takes the network ID and the transaction lifetime here,
 		// for every transaction built with this provider set.
 		config: { networkId: DEVNET_CONFIG.networkId, ttlSeconds: TX_TTL_SECONDS },
 	};

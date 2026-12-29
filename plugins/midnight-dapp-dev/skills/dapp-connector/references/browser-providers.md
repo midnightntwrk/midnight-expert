@@ -14,7 +14,7 @@ Reference for assembling the full `MidnightProviders` object in a browser-based 
 | `proofProvider` | Same (`httpClientProofProvider`) | Wallet proving (`dappConnectorProofProvider`) or a local proof server (`httpClientProofProvider`) |
 | `config` | `{ networkId, ttlSeconds }` | Same, with `networkId` from `api.getConfiguration()` |
 
-Midnight.js 5 has no global network ID: `setNetworkId` and the `@midnight-ntwrk/midnight-js-network-id` package are gone. The network ID goes in the providers' `config` field instead.
+Midnight.js 6 has no global network ID: `setNetworkId` and the `@midnightntwrk/midnight-js-network-id` package are gone. The network ID goes in the providers' `config` field instead.
 
 ## Complete Browser Provider Assembly
 
@@ -25,21 +25,21 @@ import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   dappConnectorProofProvider,
   dappConnectorWalletProviders,
-} from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
+} from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 import {
   indexerPublicDataProvider,
   type IndexerProviderConfig,
-} from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { CostModel } from "@midnight-ntwrk/midnight-js-protocol/v9";
+} from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 import type {
   MidnightProviders,
   PrivateStateProvider,
   ProofProvider,
   WalletProvider,
-} from "@midnight-ntwrk/midnight-js-types";
-import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-types";
+import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from "@midnightntwrk/midnight-js-utils";
 
 /**
  * "wallet": the connected wallet proves; witness data never leaves it.
@@ -122,7 +122,7 @@ export async function createBrowserProviders<PCK extends string, PSI extends str
 In the browser, ZK artifacts are loaded over HTTP instead of from the filesystem. The second argument is an options object:
 
 ```typescript
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
 
 const zkConfigProvider = new FetchZkConfigProvider<MyCircuits>(
   window.location.origin,                // Base URL the assets are served from
@@ -143,7 +143,7 @@ To serve them from a subfolder, pass that URL as the base (for example `${window
 
 ## In-Memory Private State Provider
 
-In Midnight.js 5 the `PrivateStateProvider` is scoped per contract. The framework calls `forContract(address)` and reads and writes through what it returns: `{ contractAddress, get, set, remove, clear, exportPrivateStates, importPrivateStates }`. The top level has `forContract`, `clearAll` and the signing-key methods (`setSigningKey`, `getSigningKey`, `removeSigningKey`, `clearSigningKeys`, `exportSigningKeys`, `importSigningKeys`). There is no `setContractAddress` any more.
+In Midnight.js 6 the `PrivateStateProvider` is scoped per contract. The framework calls `forContract(address)` and reads and writes through what it returns: `{ contractAddress, get, set, remove, clear, exportPrivateStates, importPrivateStates }`. The top level has `forContract`, `clearAll` and the signing-key methods (`setSigningKey`, `getSigningKey`, `removeSigningKey`, `clearSigningKeys`, `exportSigningKeys`, `importSigningKeys`). There is no `setContractAddress` any more.
 
 The API template's in-memory provider keeps both in `Map`s for the life of the page; the export/import methods reject because an ephemeral store has nothing to export:
 
@@ -151,12 +151,12 @@ The API template's in-memory provider keeps both in `Map`s for the life of the p
 import type {
   ContractPrivateStates,
   PrivateStateProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import type {
   ContractAddress,
   SigningKey,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { assertIsContractAddress } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { assertIsContractAddress } from "@midnightntwrk/midnight-js-utils";
 
 export function inMemoryPrivateStateProvider<PSI extends string, PS>(): PrivateStateProvider<PSI, PS> {
   const states = new Map<ContractAddress, Map<PSI, PS>>();
@@ -200,7 +200,7 @@ export function inMemoryPrivateStateProvider<PSI extends string, PS>(): PrivateS
 For private state that survives a reload (a secret key that is the user's on-chain identity, say), use Midnight.js's own `levelPrivateStateProvider`. It runs on IndexedDB in the browser and encrypts under a password:
 
 ```typescript
-import { levelPrivateStateProvider } from "@midnight-ntwrk/midnight-js-level-private-state-provider";
+import { levelPrivateStateProvider } from "@midnightntwrk/midnight-js-level-private-state-provider";
 
 const privateStateProvider = levelPrivateStateProvider<PSI, PS>({
   cryptoBackend: "webcrypto",
@@ -215,11 +215,11 @@ const privateStateProvider = levelPrivateStateProvider<PSI, PS>({
 
 ## Wallet-Delegated Proving
 
-Instead of running a proof server, the wallet can generate proofs. The `@midnight-ntwrk/midnight-js-dapp-connector-proof-provider` package wraps this into a ready-to-use `ProofProvider`. It returns a Promise, so await it:
+Instead of running a proof server, the wallet can generate proofs. The `@midnightntwrk/midnight-js-dapp-connector-proof-provider` package wraps this into a ready-to-use `ProofProvider`. It returns a Promise, so await it:
 
 ```typescript
-import { dappConnectorProofProvider } from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { CostModel } from "@midnight-ntwrk/midnight-js-protocol/v9";
+import { dappConnectorProofProvider } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 
 // httpClientProofProvider uses CostModel.initialCostModel() internally, so
 // give the wallet the same one.
@@ -250,8 +250,8 @@ Combining the DApp Connector with contract deployment in a React 19.x component:
 "use client";
 
 import { useCallback } from "react";
-import { deployContract } from "@midnight-ntwrk/midnight-js-contracts";
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+import { deployContract } from "@midnightntwrk/midnight-js-contracts";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { Contract } from "../managed/mycontract/contract/index.js";
 import { witnesses } from "../witnesses.js";
 import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";

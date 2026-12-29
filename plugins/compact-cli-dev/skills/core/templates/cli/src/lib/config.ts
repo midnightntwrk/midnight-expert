@@ -7,7 +7,7 @@ export interface NetworkConfig {
 	readonly networkId: string;
 }
 
-// Midnight.js 5 has no global network ID (setNetworkId and the
+// Midnight.js 6 has no global network ID (setNetworkId and the
 // midnight-js-network-id package are gone). The ID is passed where it's used:
 // to the wallet configuration, the keystore and the providers' `config`.
 export const DEVNET_CONFIG: NetworkConfig = {

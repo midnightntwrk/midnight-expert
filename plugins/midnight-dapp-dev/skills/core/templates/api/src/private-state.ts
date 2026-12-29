@@ -1,14 +1,14 @@
 import type {
   ContractPrivateStates,
   PrivateStateProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import type {
   ContractAddress,
   SigningKey,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { assertIsContractAddress } from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { assertIsContractAddress } from "@midnightntwrk/midnight-js-utils";
 
-// Midnight.js 5 scopes private state by contract address: the framework calls
+// Midnight.js 6 scopes private state by contract address: the framework calls
 // forContract(address) and reads and writes through what it returns.
 /**
  * Session-scoped, in-memory implementation of the full PrivateStateProvider

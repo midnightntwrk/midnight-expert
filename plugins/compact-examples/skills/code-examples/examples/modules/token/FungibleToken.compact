@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Compact Contracts v0.0.1-alpha.1 (token/FungibleToken.compact)
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity
@@ -212,11 +212,11 @@ module FungibleToken {
                    spender: Identity_UserPublicKey
                    ): Uint<128> {
     Initializable_assertInitialized();
-    if (!_allowances.member(disclose(owner)) || !_allowances.lookup(owner).member(disclose(spender))) {
+    if (!_allowances.member(disclose(owner)) || !_allowances.lookup(disclose(owner)).member(disclose(spender))) {
       return 0;
     }
 
-    return _allowances.lookup(owner).lookup(disclose(spender));
+    return _allowances.lookup(disclose(owner)).lookup(disclose(spender));
   }
 
   /**
@@ -413,7 +413,7 @@ module FungibleToken {
       // If owner doesn't exist, create and insert a new sub-map directly
       _allowances.insert(disclose(owner), default<Map<Identity_UserPublicKey, Uint<128>>>);
     }
-    _allowances.lookup(owner).insert(disclose(spender), disclose(value));
+    _allowances.lookup(disclose(owner)).insert(disclose(spender), disclose(value));
   }
 
   /**
@@ -437,11 +437,11 @@ module FungibleToken {
                    ): [] {
     Initializable_assertInitialized();
     assert((_allowances.member(disclose(owner)) &&
-            _allowances.lookup(owner).member(disclose(spender))),
+            _allowances.lookup(disclose(owner)).member(disclose(spender))),
            "FungibleToken: insufficient allowance"
            );
 
-    const currentAllowance = _allowances.lookup(owner).lookup(disclose(spender));
+    const currentAllowance = _allowances.lookup(disclose(owner)).lookup(disclose(spender));
     const MAX_UINT128 = 340282366920938463463374607431768211455;
     if (currentAllowance < MAX_UINT128) {
       assert(currentAllowance >= value, "FungibleToken: insufficient allowance");

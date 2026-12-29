@@ -14,7 +14,7 @@
   "dependencies": {
     "{{API_PACKAGE_NAME}}": "*",
     "@midnightntwrk/dapp-connector-api": "4.1.0",
-    "@midnight-ntwrk/midnight-js-types": "5.0.1",
+    "@midnightntwrk/midnight-js-types": "6.0.0",
     "@radix-ui/react-slot": "^1.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

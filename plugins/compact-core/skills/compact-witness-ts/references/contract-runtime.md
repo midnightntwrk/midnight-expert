@@ -64,7 +64,7 @@ The `Witnesses` interface type-checks your implementations at compile time — i
 
 ### Constructor Arguments
 
-The generated `Contract` class only takes witnesses. If the Compact contract has a `constructor(arg1: T1, arg2: T2)`, its arguments go to `initialState`, after the context (checked on compiler 0.36.0):
+The generated `Contract` class only takes witnesses. If the Compact contract has a `constructor(arg1: T1, arg2: T2)`, its arguments go to `initialState`, after the context (checked on compiler 0.37.0):
 
 ```typescript
 // Compact: constructor(value: Uint<64>)
@@ -151,8 +151,8 @@ Only `export ledger` fields are accessible through the `ledger()` function. Non-
 In a DApp context, you typically query the indexer for contract state, then parse it:
 
 ```typescript
-// midnight-js 5: the result carries a serialized state tagged with its ledger era
-import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+// midnight-js 6: the result carries a serialized state tagged with its ledger era
+import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 
 const read = await providers.publicDataProvider.queryContractState(contractAddress);
 
@@ -167,8 +167,8 @@ if (read != null && read.contractState.era === "v9") {
 When deploying or joining a contract, you provide a string identifier for the private state store. This lets the runtime persist and retrieve private state across sessions:
 
 ```typescript
-// Build a CompiledContract with CompiledContract.make + .pipe (midnight-js 5 / compact-js 3)
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+// Build a CompiledContract with CompiledContract.make + .pipe (midnight-js 6 / compact-js 6)
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 import { MyContract } from "@midnight-ntwrk/mycontract-contract";
 
 const compiledContract = CompiledContract.make('mycontract', MyContract.Contract).pipe(

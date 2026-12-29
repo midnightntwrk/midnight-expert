@@ -3,7 +3,7 @@
 // stays because zkloan's off-chain signer matches its 2^248 challenge reduction.
 // See: https://github.com/LFDT-Minokawa/compact/blob/25b22e3/compiler/standard-library.compact
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 module schnorr {
     import CompactStandardLibrary;

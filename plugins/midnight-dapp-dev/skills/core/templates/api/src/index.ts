@@ -2,27 +2,27 @@ import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   dappConnectorProofProvider,
   dappConnectorWalletProviders,
-} from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
+} from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 import {
   indexerPublicDataProvider,
   type IndexerProviderConfig,
-} from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { CostModel } from "@midnight-ntwrk/midnight-js-protocol/v9";
+} from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 import {
   ContractState as LedgerContractState,
   type ChargedState,
-} from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+} from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import type {
   ContractStateRead,
   ProofProvider,
   WalletProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 import {
   parseCoinPublicKeyToHex,
   parseEncPublicKeyToHex,
-} from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-utils";
 import { combineLatest, from, map, Observable, retry } from "rxjs";
 import { inMemoryPrivateStateProvider } from "./private-state.js";
 import type {
@@ -59,7 +59,7 @@ export type ProvingOptions =
 export const DEFAULT_PROOF_SERVER_URL = "http://127.0.0.1:6300";
 
 /**
- * How long a built transaction stays valid (Midnight.js 5's
+ * How long a built transaction stays valid (Midnight.js 6's
  * `config.ttlSeconds`). The wallet behind the DApp Connector picks its own TTL
  * for what it adds; this one covers the contract call Midnight.js builds.
  */
@@ -87,7 +87,7 @@ export async function createProviders(
 ): Promise<ConnectedProviders> {
   // The wallet decides which network the DApp is on. Everything below (indexer
   // endpoints, network ID for address decoding and the providers' config)
-  // follows from its configuration. Midnight.js 5 has no global network ID.
+  // follows from its configuration. Midnight.js 6 has no global network ID.
   const config = await api.getConfiguration();
 
   // Pass the browser's WebSocket explicitly: the provider's default comes from
@@ -154,7 +154,7 @@ export async function createProviders(
 
 /**
  * The state data the compiler-generated `ledger()` decodes, from a contract
- * state as the public data provider serves it. Midnight.js 5 serves the state
+ * state as the public data provider serves it. Midnight.js 6 serves the state
  * still serialized, tagged with the ledger era that wrote it. A contract
  * deployed on any network today is ledger 9, so only a ledger 9 decoder is given.
  */
@@ -167,8 +167,8 @@ export function contractStateData(read: ContractStateRead): ChargedState {
 //
 // Example deployment pattern:
 //
-//   import { deployContract, findDeployedContract } from "@midnight-ntwrk/midnight-js-contracts";
-//   import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+//   import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
+//   import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 //   import { Contract } from "{{CONTRACT_PACKAGE}}";
 //   import { witnesses } from "{{CONTRACT_PACKAGE}}/witnesses";
 //

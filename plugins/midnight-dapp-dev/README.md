@@ -4,7 +4,7 @@
   <img src="assets/mascot.png" alt="midnight-dapp-dev mascot" width="200" />
 </p>
 
-Scaffold and build Midnight DApp frontends -- Vite 8 + React 19 + shadcn + Tailwind v4 templates on Midnight.js 5 (ledger 9), wallet integration, provider architecture, and a development agent for ongoing UI work.
+Scaffold and build Midnight DApp frontends -- Vite 8 + React 19 + shadcn + Tailwind v4 templates on Midnight.js 6 (ledger 9), wallet integration, provider architecture, and a development agent for ongoing UI work.
 
 ## Skills
 
@@ -38,7 +38,7 @@ Scaffolds a Vite + React 19 + shadcn + Tailwind v4 UI package and a TypeScript A
 
 ### midnight-dapp-dev:midnight-sdk
 
-Comprehensive reference for the Midnight.js SDK (5.0.1, ledger 9): the core packages, the MidnightProviders architecture, the full transaction lifecycle, advanced contract operations, observable patterns, and testkit-js.
+Comprehensive reference for the Midnight.js SDK (6.0.0, ledger 9): the core packages, the MidnightProviders architecture, the full transaction lifecycle, advanced contract operations, observable patterns, and testkit-js.
 
 #### References
 

@@ -18,7 +18,7 @@ interface ClassifiedError {
 
 const CLI_NAME = "{{CLI_PACKAGE_NAME}}";
 
-// Midnight.js 5 wraps a wallet's failure in a ProviderFailedError ("balanceTx
+// Midnight.js 6 wraps a wallet's failure in a ProviderFailedError ("balanceTx
 // rejected the transaction ...") and keeps the wallet's own error on `cause`, so
 // read the whole chain, not just the top message.
 function messageChain(err: unknown): string[] {

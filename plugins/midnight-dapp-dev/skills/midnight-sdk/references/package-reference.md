@@ -1,8 +1,8 @@
 # SDK Package Reference
 
-Detailed exports, constructor signatures, and configuration for the Midnight.js SDK packages (5.0.1; all `@midnight-ntwrk/midnight-js-*` packages move in lockstep). Midnight.js 5 builds ledger 9 transactions, which every Midnight network runs. Check the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix) for the versions that go with it. For high-level usage patterns, see the main `midnight-sdk` skill. For the transaction lifecycle, see `references/transaction-lifecycle.md`.
+Detailed exports, constructor signatures, and configuration for the Midnight.js SDK packages (6.0.0; all `@midnightntwrk/midnight-js-*` packages move in lockstep). Midnight.js 6 builds ledger 9 transactions, which every Midnight network runs. Check the [compatibility matrix](https://docs.midnight.network/relnotes/support-matrix) for the versions that go with it. For high-level usage patterns, see the main `midnight-sdk` skill. For the transaction lifecycle, see `references/transaction-lifecycle.md`.
 
-## @midnight-ntwrk/midnight-js-contracts
+## @midnightntwrk/midnight-js-contracts
 
 The primary contract interaction package. Handles deployment, discovery, circuit calls, and maintenance.
 
@@ -12,8 +12,8 @@ The primary contract interaction package. Handles deployment, discovery, circuit
 import {
   deployContract,
   findDeployedContract,
-} from "@midnight-ntwrk/midnight-js-contracts";
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+} from "@midnightntwrk/midnight-js-contracts";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 
 const compiledContract = CompiledContract.make("myContract", Contract).pipe(
   CompiledContract.withWitnesses(witnesses),
@@ -43,7 +43,7 @@ const found = await findDeployedContract(providers, {
 });
 ```
 
-`deployContract` and `findDeployedContract` read the network's ledger version and the artifacts' `compact-runtime` version first. Artifacts compiled for ledger 8 (toolchain 0.31.x) are refused for a new deploy with `EraMismatchError`.
+`deployContract` and `findDeployedContract` read the network's ledger version and the artifacts' `compact-runtime` version first. Artifacts compiled for ledger 8 (toolchain 0.31.x) are refused for a new deploy with `EraMismatchError`, Ledger 9 artifacts that declare `compact-runtime` 0.21.0 (toolchain 0.36.x) are refused for every operation, not only a deploy: `findDeployedContract`, call transactions and maintenance transactions all throw `EraMismatchError` with reason `unknown-artifact-runtime-version`, because Midnight.js 6 maps only runtime 0.16 (ledger 8) and 0.22 (ledger 9) to an era. Recompile them with 0.37.x; for a contract already on chain, see the verifier-key note in `mainnet-deployment.md`.
 
 ### Circuit Call Functions
 
@@ -52,7 +52,7 @@ import {
   submitCallTx,
   submitCallTxAsync,
   createUnprovenCallTx,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 
 // High-level: build, prove, balance, submit, finalize
 const result = await deployed.callTx.circuitName(...args);
@@ -75,7 +75,7 @@ submitted.txId;
 ### Transaction Submission
 
 ```typescript
-import { submitTxAsync } from "@midnight-ntwrk/midnight-js-contracts";
+import { submitTxAsync } from "@midnightntwrk/midnight-js-contracts";
 
 // Prove, balance and submit an unproven transaction handle without waiting
 // for finalization. Returns the transaction ID.
@@ -90,7 +90,7 @@ import {
   getPublicStates,
   getUnshieldedBalances,
   verifyContractState,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 
 // Public states plus the private state stored under privateStateId
 const { contractState, zswapChainState, ledgerParameters, privateState } = await getStates(
@@ -114,7 +114,7 @@ import {
   submitInsertVerifierKeyTx,
   submitRemoveVerifierKeyTx,
   submitReplaceAuthorityTx,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 
 // Add a verifier key for a circuit
 await submitInsertVerifierKeyTx(providers, compiledContract, contractAddress, circuitId, newVk);
@@ -137,7 +137,7 @@ await deployed.contractMaintenanceTx.replaceAuthority(newAuthority);
 import {
   TxFailedError,
   EraMismatchError,
-} from "@midnight-ntwrk/midnight-js-contracts";
+} from "@midnightntwrk/midnight-js-contracts";
 
 try {
   await deployed.callTx.myCircuit();
@@ -192,7 +192,7 @@ interface Ledger9FinalizedCallTxData<C, PCK> {
 }
 ```
 
-## @midnight-ntwrk/midnight-js-types
+## @midnightntwrk/midnight-js-types
 
 Core type definitions and provider factories used across all SDK packages.
 
@@ -273,7 +273,7 @@ Each emission is a `PositionedRecord`: `{ value, blockHeight, blockHash }`.
 import {
   createLedger9WalletProvider,
   createLedger9MidnightProvider,
-} from "@midnight-ntwrk/midnight-js-types";
+} from "@midnightntwrk/midnight-js-types";
 
 // impl: { balanceTx(tx, ttl?), getCoinPublicKey(), getEncryptionPublicKey() }.
 // balanceTx gets a ledger 9 handle and may answer with a transaction object or its bytes.
@@ -310,22 +310,22 @@ interface MidnightConfig {
 }
 ```
 
-There is no `@midnight-ntwrk/midnight-js-network-id` package or `setNetworkId()` in Midnight.js 5. `config.networkId` replaces them.
+There is no `@midnightntwrk/midnight-js-network-id` package or `setNetworkId()` in Midnight.js 6. `config.networkId` replaces them.
 
-## @midnight-ntwrk/midnight-js-protocol
+## @midnightntwrk/midnight-js-protocol
 
 The ledger 9 types a DApp needs, re-exported so it does not depend on `@midnight-ntwrk/ledger-v8`, `compact-runtime` or `compact-js` directly.
 
 ```typescript
-import { CostModel, Transaction, unshieldedToken, ZswapSecretKeys } from "@midnight-ntwrk/midnight-js-protocol/v9";
-import { ContractState, type ChargedState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
-import { CompiledContract } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-js";
+import { CostModel, Transaction, unshieldedToken, ZswapSecretKeys } from "@midnightntwrk/midnight-js-protocol/v9";
+import { ContractState, type ChargedState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
+import { CompiledContract } from "@midnightntwrk/midnight-js-protocol/v9/compact-js";
 ```
 
-## @midnight-ntwrk/midnight-js-indexer-public-data-provider
+## @midnightntwrk/midnight-js-indexer-public-data-provider
 
 ```typescript
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 
 // Preferred: one config object
 indexerPublicDataProvider({
@@ -341,10 +341,10 @@ indexerPublicDataProvider(queryURL: string, subscriptionURL: string, webSocket?:
 
 In the browser, pass `globalThis.WebSocket` as `webSocket`: the default comes from `isomorphic-ws`, whose browser build is undefined once bundled. Use indexer 4.x (`/api/v4/graphql`).
 
-## @midnight-ntwrk/midnight-js-http-client-proof-provider
+## @midnightntwrk/midnight-js-http-client-proof-provider
 
 ```typescript
-import { httpClientProofProvider } from "@midnight-ntwrk/midnight-js-http-client-proof-provider";
+import { httpClientProofProvider } from "@midnightntwrk/midnight-js-http-client-proof-provider";
 
 /**
  * Create a ProofProvider that talks to a proof server over HTTP.
@@ -359,7 +359,7 @@ httpClientProofProvider<K extends string>(
 // Or one options object: httpClientProofProvider({ url, zkConfigProvider, ...config })
 ```
 
-## @midnight-ntwrk/midnight-js-level-private-state-provider
+## @midnightntwrk/midnight-js-level-private-state-provider
 
 Encrypted private state on LevelDB in Node.js, or IndexedDB in the browser.
 
@@ -367,7 +367,7 @@ Encrypted private state on LevelDB in Node.js, or IndexedDB in the browser.
 import {
   levelPrivateStateProvider,
   StorageEncryption,
-} from "@midnight-ntwrk/midnight-js-level-private-state-provider";
+} from "@midnightntwrk/midnight-js-level-private-state-provider";
 
 /**
  * @param config.privateStoragePasswordProvider - Required. Returns the encryption
@@ -409,12 +409,12 @@ const ciphertext = await encryption.encrypt(plaintext);
 const recovered = await encryption.decrypt(ciphertext);
 ```
 
-## @midnight-ntwrk/midnight-js-node-zk-config-provider
+## @midnightntwrk/midnight-js-node-zk-config-provider
 
 Node.js only. Loads ZK circuit configurations from the local filesystem.
 
 ```typescript
-import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config-provider";
+import { NodeZkConfigProvider } from "@midnightntwrk/midnight-js-node-zk-config-provider";
 
 /**
  * @param directory - Path to the managed/<contract> directory
@@ -425,14 +425,14 @@ import { NodeZkConfigProvider } from "@midnight-ntwrk/midnight-js-node-zk-config
 new NodeZkConfigProvider<K extends string>(directory: string, integrityOptions?): ZKConfigProvider<K>;
 ```
 
-Toolchain 0.36.x writes `compiler/contract-manifest.json`, which the default `verify: "require"` checks. Toolchain 0.31.1 wrote no manifest, so to keep calling a contract deployed before the ledger 9 fork with its original artifacts, pass `{ verify: "require-if-present" }`.
+Toolchain 0.36.x and later write `compiler/contract-manifest.json`, which the default `verify: "require"` checks. Toolchain 0.31.1 wrote no manifest, so to keep calling a contract deployed before the ledger 9 fork with its original artifacts, pass `{ verify: "require-if-present" }`.
 
-## @midnight-ntwrk/midnight-js-fetch-zk-config-provider
+## @midnightntwrk/midnight-js-fetch-zk-config-provider
 
 Browser only. Loads ZK circuit configurations via HTTP fetch.
 
 ```typescript
-import { FetchZkConfigProvider } from "@midnight-ntwrk/midnight-js-fetch-zk-config-provider";
+import { FetchZkConfigProvider } from "@midnightntwrk/midnight-js-fetch-zk-config-provider";
 
 /**
  * @param baseURL - Where keys/, zkir/ and compiler/ are served (e.g. window.location.origin)
@@ -445,31 +445,29 @@ const zkConfigProvider = new FetchZkConfigProvider<ImpureCircuitKeys>(window.loc
 });
 ```
 
-## @midnight-ntwrk/midnight-js-logger-provider
+## @midnightntwrk/midnight-js-logger-provider
 
-Optional structured logging for SDK operations. Exports a `LoggerProvider` class (wrapping a `pino` logger). There is no `loggerProvider()` factory. Pass an instance as the optional `loggerProvider` member of `MidnightProviders`.
+Deprecated in 6.0.0 and due to be removed in the next major release. Its `LoggerProvider` class only forwarded to a `pino` logger, and a pino instance already satisfies the `LoggerProvider` interface, so pass the logger itself as the optional `loggerProvider` member of `MidnightProviders`. The indexer provider doesn't read `loggerProvider`: give it the logger in its own config, `indexerPublicDataProvider({ ..., logger })`.
 
 ```typescript
-import { LoggerProvider } from "@midnight-ntwrk/midnight-js-logger-provider";
 import pino from "pino";
 
-/**
- * Wrap a pino logger for SDK diagnostic output.
- * The constructor requires a pino-compatible Logger instance.
- */
-const loggerProvider = new LoggerProvider(pino());
-// loggerProvider exposes info/error/warn/debug/trace/fatal and isLevelEnabled(level)
+const logger = pino();
+const providers = {
+  // ...the six required providers and config
+  loggerProvider: logger,
+};
 ```
 
-## @midnight-ntwrk/midnight-js-dapp-connector-proof-provider
+## @midnightntwrk/midnight-js-dapp-connector-proof-provider
 
 Browser wallet-delegated proving. Builds a `ProofProvider` whose
 `proveTx` delegates ZK proof generation to the connected wallet via the DApp
 Connector (`@midnightntwrk/dapp-connector-api` 4.1.0), removing the need for a separately reachable proof server in the browser.
 
 ```typescript
-import { dappConnectorProofProvider } from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import { CostModel } from "@midnight-ntwrk/midnight-js-protocol/v9";
+import { dappConnectorProofProvider } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import { CostModel } from "@midnightntwrk/midnight-js-protocol/v9";
 
 /**
  * @param api - DApp Connector ConnectedAPI (uses `getProvingProvider`)
@@ -484,7 +482,7 @@ const proofProvider = await dappConnectorProofProvider(
 );
 ```
 
-## @midnight-ntwrk/midnight-js-utils
+## @midnightntwrk/midnight-js-utils
 
 Utility functions used across the SDK.
 
@@ -496,7 +494,7 @@ import {
   parseEncPublicKeyToHex,
   assertIsContractAddress,
   validatePassword,
-} from "@midnight-ntwrk/midnight-js-utils";
+} from "@midnightntwrk/midnight-js-utils";
 
 toHex(bytes: Uint8Array): string;   // hex, no "0x" prefix
 fromHex(hex: string): Buffer;

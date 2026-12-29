@@ -52,7 +52,7 @@ fi
 if which npm > /dev/null 2>&1; then
   ADDITIONAL_CONTEXT="${ADDITIONAL_CONTEXT}
 
-You can check for the latest version of the Midnight SDK with \`npm view @midnight-ntwrk/midnight-js\`"
+You can check for the latest version of the Midnight SDK with \`npm view @midnightntwrk/midnight-js version\` (Midnight.js 6 and later are published under \`@midnightntwrk\`; the old \`@midnight-ntwrk\` scope stops at 5.0.1)"
 fi
 
 jq -n --arg ctx "$ADDITIONAL_CONTEXT" '{

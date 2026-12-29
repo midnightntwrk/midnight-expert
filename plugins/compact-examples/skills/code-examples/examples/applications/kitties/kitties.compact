@@ -23,7 +23,7 @@
  * damages or losses arising from the use of this software.
  */
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity

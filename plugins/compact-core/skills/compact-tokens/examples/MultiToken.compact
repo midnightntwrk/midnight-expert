@@ -1,7 +1,7 @@
 // Illustrative teaching example. Its OpenZeppelin dependency
 // (../security/Initializable) is vendored alongside this file from
 // OpenZeppelin/compact-contracts v0.4.0, so it compiles standalone with
-// `compact compile --skip-zk` under the network-supported compiler (0.36.0).
+// `compact compile --skip-zk` under the network-supported compiler (0.37.0).
 // The vendored module is ALPHA — NOT AUDITED, NOT PRODUCTION-READY.
 //
 // OpenZeppelin MultiToken for Midnight Compact
@@ -29,7 +29,7 @@
 // SPDX-License-Identifier: MIT
 // OpenZeppelin Compact Contracts v0.0.1-alpha.1 (token/MultiToken.compact)
 
-pragma language_version 0.28;
+pragma language_version 0.29;
 
 // =============================================================================
 //  SECURE PATTERN — witness-derived identity
@@ -301,10 +301,10 @@ module MultiToken {
     // disclose() is required on id and account because Map.member() requires its
     // argument to be disclosed (public) so the membership check can be verified in
     // the zero-knowledge proof.
-    if (!_balances.member(disclose(id)) || !_balances.lookup(id).member(disclose(account))) {
+    if (!_balances.member(disclose(id)) || !_balances.lookup(disclose(id)).member(disclose(account))) {
       return 0;
     }
-    return _balances.lookup(id).lookup(disclose(account));
+    return _balances.lookup(disclose(id)).lookup(disclose(account));
   }
 
   // ============================================================================
@@ -363,11 +363,11 @@ module MultiToken {
     // Same nested Map safe-lookup pattern as balanceOf: check membership at each
     // level before calling lookup() to avoid reverting on nonexistent keys.
     if (!_operatorApprovals.member(disclose(account)) ||
-        !_operatorApprovals.lookup(account).member(disclose(operator))) {
+        !_operatorApprovals.lookup(disclose(account)).member(disclose(operator))) {
       return false;
     }
 
-    return _operatorApprovals.lookup(account).lookup(disclose(operator));
+    return _operatorApprovals.lookup(disclose(account)).lookup(disclose(operator));
   }
 
   // ============================================================================
@@ -566,7 +566,7 @@ module MultiToken {
       const newBalance = fromBalance - value;
       // disclose() is needed because Map.insert() requires disclosed values so they
       // can be committed to the public Merkle-tree state.
-      _balances.lookup(id).insert(disclose(fromAddress), disclose(newBalance));
+      _balances.lookup(disclose(id)).insert(disclose(fromAddress), disclose(newBalance));
     }
 
     // --- Credit side: increase recipient's balance (skip if burning) ---
@@ -580,7 +580,7 @@ module MultiToken {
       // revert if the key does not exist.
       if (!_balances.member(disclose(id))) {
         _balances.insert(disclose(id), default<Map<UserPublicKey, Uint<128>>>);
-        _balances.lookup(id).insert(disclose(to), disclose(value as Uint<128>));
+        _balances.lookup(disclose(id)).insert(disclose(to), disclose(value as Uint<128>));
       } else {
         // LIMITATION: Uint<128> -- ERC1155 uses Uint<256>; the MAX_UINT128 constant
         // is the ceiling for overflow checks. Midnight's circuit backend limits to 128 bits.
@@ -588,7 +588,7 @@ module MultiToken {
         assert(MAX_UINT128 - toBalance >= value, "MultiToken: arithmetic overflow");
         // `as Uint<128>` is a type cast required by Compact when the result of an
         // arithmetic expression needs an explicit type annotation.
-        _balances.lookup(id).insert(disclose(to), disclose(toBalance + value as Uint<128>));
+        _balances.lookup(disclose(id)).insert(disclose(to), disclose(toBalance + value as Uint<128>));
       }
     }
   }
@@ -721,6 +721,6 @@ module MultiToken {
       _operatorApprovals.insert(disclose(owner), default<Map<UserPublicKey, Boolean>>);
     }
 
-    _operatorApprovals.lookup(owner).insert(disclose(operator), disclose(approved));
+    _operatorApprovals.lookup(disclose(owner)).insert(disclose(operator), disclose(approved));
   }
 }

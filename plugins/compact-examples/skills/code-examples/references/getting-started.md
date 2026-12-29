@@ -1,6 +1,6 @@
 # Getting Started Examples
 
-Minimal contracts designed for learning Compact. Both use `pragma language_version 0.28` and import `CompactStandardLibrary`.
+Minimal contracts designed for learning Compact. Both use `pragma language_version 0.29` and import `CompactStandardLibrary`.
 
 ## Examples
 

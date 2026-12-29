@@ -9,7 +9,7 @@ Covers loading compiled contracts, deploying, joining existing contracts, callin
 The `loadCompiledContract()` function prepares a compiled Compact contract for deployment:
 
 ```typescript
-import { CompiledContract } from "@midnight-ntwrk/compact-js";
+import { CompiledContract } from "@midnightntwrk/compact-js";
 import { CONTRACT_NAME, ZK_CONFIG_PATH } from "./constants.js";
 
 export async function loadCompiledContract() {
@@ -36,7 +36,7 @@ The `{{CONTRACT_PACKAGE}}` and `{{CONTRACT_ZK_CONFIG_PATH}}` placeholders are re
 The `deploy()` function submits a new contract to the devnet and saves the resulting address:
 
 ```typescript
-import { deployContract } from "@midnight-ntwrk/midnight-js-contracts";
+import { deployContract } from "@midnightntwrk/midnight-js-contracts";
 
 export async function deploy(
   providers: Providers,
@@ -85,7 +85,7 @@ const deployed = await deployContract(providers, {
 To interact with an already-deployed contract, use `findDeployedContract()`:
 
 ```typescript
-import { findDeployedContract } from "@midnight-ntwrk/midnight-js-contracts";
+import { findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
 
 export async function join(
   providers: Providers,
@@ -146,8 +146,8 @@ Read-only queries use the `publicDataProvider` to fetch contract state from the 
 
 ```typescript
 // From the query.ts command stub:
-import { indexerPublicDataProvider } from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
-import { ContractState } from "@midnight-ntwrk/midnight-js-protocol/v9/compact-runtime";
+import { indexerPublicDataProvider } from "@midnightntwrk/midnight-js-indexer-public-data-provider";
+import { ContractState } from "@midnightntwrk/midnight-js-protocol/v9/compact-runtime";
 import { ledger } from "@midnight-ntwrk/counter-contract";
 
 const publicDataProvider = indexerPublicDataProvider(DEVNET_CONFIG.indexer, DEVNET_CONFIG.indexerWS);
@@ -159,7 +159,7 @@ if (read) {
 }
 ```
 
-Midnight.js 5 returns the contract state still serialized, tagged with the ledger era that wrote it (`read.contractState.era`). `deserialize({ v9: ContractState })` decodes a ledger 9 state; a contract deployed on ledger 8 needs a `v8` decoder instead. The compiled contract's `ledger()` function then turns the state's data into the typed ledger structure defined in the Compact contract. Each `export ledger` field becomes a property on the returned object.
+Midnight.js 6 returns the contract state still serialized, tagged with the ledger era that wrote it (`read.contractState.era`). `deserialize({ v9: ContractState })` decodes a ledger 9 state; a contract deployed on ledger 8 needs a `v8` decoder instead. The compiled contract's `ledger()` function then turns the state's data into the typed ledger structure defined in the Compact contract. Each `export ledger` field becomes a property on the returned object.
 
 ---
 

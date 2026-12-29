@@ -66,7 +66,7 @@ export function classifyError(err: unknown): ClassifiedError {
 
 Classification works by substring matching on the lowercased error messages, one message at a time, so words from two unrelated messages in the chain can't combine into a match. The first matching rule wins, and unreachable services are checked first.
 
-Midnight.js 5 wraps a provider's failure in a `ProviderFailedError` whose own message is generic ("balanceTx rejected the transaction. The provider's own failure is on `cause` ..."). The wallet's actual error, such as `Insufficient Funds: could not balance dust`, is on `cause`, so `messageChain()` walks the `cause` chain, and the errors inside an `AggregateError`, and the classifier matches against every message in it.
+Midnight.js 6 wraps a provider's failure in a `ProviderFailedError` whose own message is generic ("balanceTx rejected the transaction. The provider's own failure is on `cause` ..."). The wallet's actual error, such as `Insufficient Funds: could not balance dust`, is on `cause`, so `messageChain()` walks the `cause` chain, and the errors inside an `AggregateError`, and the classifier matches against every message in it.
 
 ---
 

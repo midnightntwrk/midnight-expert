@@ -2,7 +2,7 @@
 
 Standalone Compact modules from the OpenZeppelin Compact Contracts library and community contributors. These are building blocks — import them into your own contracts rather than deploying them directly.
 
-All modules use `pragma language_version 0.28`. Most include TypeScript witnesses and test suites. Note: `modules/crypto/schnorr.compact` is a Schnorr polyfill written before CompactStandardLibrary had `jubjubSchnorrVerify`.
+All modules use `pragma language_version 0.29`. Most include TypeScript witnesses and test suites. Note: `modules/crypto/schnorr.compact` is a Schnorr polyfill written before CompactStandardLibrary had `jubjubSchnorrVerify`.
 
 ---
 

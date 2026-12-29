@@ -6,10 +6,10 @@ Covers the provider bundle, factory functions, network configuration, and how `w
 
 ## The Provider Bundle
 
-Midnight contract operations take six providers plus a `config` block. The template types the bundle with `ContractProviders<AppContract>` from `@midnight-ntwrk/midnight-js-contracts`, which ties the ZK config provider's circuit IDs to the contract's circuits:
+Midnight contract operations take six providers plus a `config` block. The template types the bundle with `ContractProviders<AppContract>` from `@midnightntwrk/midnight-js-contracts`, which ties the ZK config provider's circuit IDs to the contract's circuits:
 
 ```typescript
-import type { ContractProviders } from "@midnight-ntwrk/midnight-js-contracts";
+import type { ContractProviders } from "@midnightntwrk/midnight-js-contracts";
 
 export type Providers = ContractProviders<AppContract>;
 ```
@@ -64,12 +64,12 @@ const providers = await createProviders(ctx.facade, ctx.keystore, `${CONTRACT_NA
 
 ## `createWalletProviders()`
 
-Midnight.js 5 hands the wallet provider its own transaction handle, and the wallet SDK takes its own `WalletTransaction` handle, so a transaction crosses between them as bytes. `facade.adoptTransaction(bytes, stage)` reads the bytes and stamps them with the protocol version the wallet is acting at; `WalletTransaction.toWire(handle).transaction` gives the bytes of the wallet's answer back as hex.
+Midnight.js 6 hands the wallet provider its own transaction handle, and the wallet SDK takes its own `WalletTransaction` handle, so a transaction crosses between them as bytes. `facade.adoptTransaction(bytes, stage)` reads the bytes and stamps them with the protocol version the wallet is acting at; `WalletTransaction.toWire(handle).transaction` gives the bytes of the wallet's answer back as hex.
 
-`createLedger9WalletProvider` and `createLedger9MidnightProvider` from `@midnight-ntwrk/midnight-js-types` wrap a ledger 9 only implementation. The local devnet runs ledger 9, so the template serves ledger 9 only; a ledger 8 transaction is refused with `ProviderEraUnsupportedError`. To serve both eras, use `createWalletProviderFromHandlers` with a `v8` and a `v9` handler.
+`createLedger9WalletProvider` and `createLedger9MidnightProvider` from `@midnightntwrk/midnight-js-types` wrap a ledger 9 only implementation. The local devnet runs ledger 9, so the template serves ledger 9 only; a ledger 8 transaction is refused with `ProviderEraUnsupportedError`. To serve both eras, use `createWalletProviderFromHandlers` with a `v8` and a `v9` handler.
 
 ```typescript
-import { createLedger9MidnightProvider, createLedger9WalletProvider } from "@midnight-ntwrk/midnight-js-types";
+import { createLedger9MidnightProvider, createLedger9WalletProvider } from "@midnightntwrk/midnight-js-types";
 import { WalletTransaction } from "@midnightntwrk/wallet-sdk";
 
 const toBytes = (handle: WalletTransaction) => Buffer.from(WalletTransaction.toWire(handle).transaction, "hex");
@@ -115,7 +115,7 @@ export const DEVNET_CONFIG: NetworkConfig = {
 };
 ```
 
-Midnight.js 5 has no global network ID: `setNetworkId` and the `@midnight-ntwrk/midnight-js-network-id` package are gone. The ID goes where it's used: the wallet configuration, `createKeystore`, address decoding, and the providers' `config.networkId`. The `"undeployed"` network ID is the local devnet and must match the network the wallet was created on.
+Midnight.js 6 has no global network ID: `setNetworkId` and the `@midnightntwrk/midnight-js-network-id` package are gone. The ID goes where it's used: the wallet configuration, `createKeystore`, address decoding, and the providers' `config.networkId`. The `"undeployed"` network ID is the local devnet and must match the network the wallet was created on.
 
 ---
 

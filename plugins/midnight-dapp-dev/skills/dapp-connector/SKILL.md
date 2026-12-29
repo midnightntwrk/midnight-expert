@@ -15,7 +15,7 @@ version: 0.1.0
 
 # DApp Connector API v4.1.0
 
-This skill covers the Midnight DApp Connector API (`@midnightntwrk/dapp-connector-api` 4.1.0, the npm scope Midnight.js 5 depends on) for browser-based wallet integration: connecting to the Lace wallet extension, using the ConnectedAPI for transactions and balances, handling errors, and building React 19.x / Next.js 16.x DApps. For Node.js CLI deployment with WalletFacade and HD keys, see `midnight-dapp-dev:midnight-sdk`. For contract runtime and witness types, see `compact-core:compact-witness-ts`. For local development network setup, see `midnight-tooling:devnet`.
+This skill covers the Midnight DApp Connector API (`@midnightntwrk/dapp-connector-api` 4.1.0, the npm scope Midnight.js 6 depends on) for browser-based wallet integration: connecting to the Lace wallet extension, using the ConnectedAPI for transactions and balances, handling errors, and building React 19.x / Next.js 16.x DApps. For Node.js CLI deployment with WalletFacade and HD keys, see `midnight-dapp-dev:midnight-sdk`. For contract runtime and witness types, see `compact-core:compact-witness-ts`. For local development network setup, see `midnight-tooling:devnet`.
 
 ## Connection Lifecycle
 
@@ -356,7 +356,7 @@ import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
 import {
   indexerPublicDataProvider,
   type IndexerProviderConfig,
-} from "@midnight-ntwrk/midnight-js-indexer-public-data-provider";
+} from "@midnightntwrk/midnight-js-indexer-public-data-provider";
 
 async function createProvidersFromWallet(api: ConnectedAPI) {
   const config = await api.getConfiguration();
@@ -370,7 +370,7 @@ async function createProvidersFromWallet(api: ConnectedAPI) {
     webSocket: globalThis.WebSocket as unknown as IndexerProviderConfig["webSocket"],
   });
 
-  // Midnight.js 5 has no global network ID (setNetworkId is gone). Put
+  // Midnight.js 6 has no global network ID (setNetworkId is gone). Put
   // config.networkId in the providers' `config: { networkId, ttlSeconds }`.
   return { publicDataProvider, networkId: config.networkId };
 }
@@ -378,15 +378,15 @@ async function createProvidersFromWallet(api: ConnectedAPI) {
 
 ## Building MidnightProviders from DApp Connector
 
-In the browser, the DApp Connector replaces the Node.js WalletFacade. `dappConnectorWalletProviders(api)` from `@midnight-ntwrk/midnight-js-dapp-connector-proof-provider` builds both providers from the connector. Its `balanceTx` sends the transaction's bytes to `balanceUnsealedTransaction` (the wallet adds DUST fee inputs, signs and binds; the connector takes no TTL, so the wallet picks it), and its `submitTx` reads the transaction ID before handing the bytes to `submitTransaction`. Both serve ledger 8 and ledger 9.
+In the browser, the DApp Connector replaces the Node.js WalletFacade. `dappConnectorWalletProviders(api)` from `@midnightntwrk/midnight-js-dapp-connector-proof-provider` builds both providers from the connector. Its `balanceTx` sends the transaction's bytes to `balanceUnsealedTransaction` (the wallet adds DUST fee inputs, signs and binds; the connector takes no TTL, so the wallet picks it), and its `submitTx` reads the transaction ID before handing the bytes to `submitTransaction`. Both serve ledger 8 and ledger 9.
 
 It returns the connector's keys as the wallet reports them, in Bech32m, while the ledger works with hex, so override the two key getters:
 
 ```typescript
-import { dappConnectorWalletProviders } from "@midnight-ntwrk/midnight-js-dapp-connector-proof-provider";
-import type { MidnightProvider, WalletProvider } from "@midnight-ntwrk/midnight-js-types";
+import { dappConnectorWalletProviders } from "@midnightntwrk/midnight-js-dapp-connector-proof-provider";
+import type { MidnightProvider, WalletProvider } from "@midnightntwrk/midnight-js-types";
 import type { ConnectedAPI } from "@midnightntwrk/dapp-connector-api";
-import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from "@midnight-ntwrk/midnight-js-utils";
+import { parseCoinPublicKeyToHex, parseEncPublicKeyToHex } from "@midnightntwrk/midnight-js-utils";
 
 async function createWalletProviders(
   api: ConnectedAPI,
@@ -423,9 +423,9 @@ For the complete browser provider assembly including `FetchZkConfigProvider`, pr
 | Not handling `PermissionRejected` | Users can deny the connection prompt; always handle this error code |
 | Forgetting to fund the wallet | Get tNIGHT from the faucet and register it for DUST generation, then wait for DUST to accrue before transacting |
 | Using Brave without disabling shields | Brave Shields blocks extension injection; disable for the DApp origin |
-| Calling `setNetworkId()` | Gone in Midnight.js 5. Pass `config: { networkId, ttlSeconds }` in the providers, with `networkId` from `getConfiguration()` |
-| Returning the connector's Bech32m keys from `getCoinPublicKey` | Convert with `parseCoinPublicKeyToHex` / `parseEncPublicKeyToHex` from `@midnight-ntwrk/midnight-js-utils` |
-| Importing `@midnight-ntwrk/ledger-v8` | Import the ledger from `@midnight-ntwrk/midnight-js-protocol/v9` |
+| Calling `setNetworkId()` | Gone in Midnight.js 6. Pass `config: { networkId, ttlSeconds }` in the providers, with `networkId` from `getConfiguration()` |
+| Returning the connector's Bech32m keys from `getCoinPublicKey` | Convert with `parseCoinPublicKeyToHex` / `parseEncPublicKeyToHex` from `@midnightntwrk/midnight-js-utils` |
+| Importing `@midnight-ntwrk/ledger-v8` | Import the ledger from `@midnightntwrk/midnight-js-protocol/v9` |
 
 ## Reference Files
 

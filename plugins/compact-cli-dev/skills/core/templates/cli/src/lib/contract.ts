@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
-import { CompiledContract } from "@midnight-ntwrk/compact-js";
-import { deployContract, findDeployedContract } from "@midnight-ntwrk/midnight-js-contracts";
+import { CompiledContract } from "@midnightntwrk/compact-js";
+import { deployContract, findDeployedContract } from "@midnightntwrk/midnight-js-contracts";
 import {
 	CONTRACTS_FILE,
 	CONTRACT_NAME,
