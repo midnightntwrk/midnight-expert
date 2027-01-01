@@ -132,6 +132,7 @@ PLUGINS=(
   proof-server
   midnight-indexer
   midnight-node
+  midnight-cast
 )
 
 # Plugins already installed for the user from this marketplace. `plugin install` leaves

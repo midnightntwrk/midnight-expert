@@ -24,7 +24,7 @@ automation that installs *into* Claude Code and makes the model a competent
 Midnight/Compact developer.
 
 Everything hangs off a single root manifest, [`.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json),
-which registers **16 plugins**. Each plugin is a self-contained directory under
+which registers **17 plugins**. Each plugin is a self-contained directory under
 [`plugins/`](../plugins/) that ships some combination of five artifact types:
 **skills**, **agents**, **slash commands**, **hooks**, and reference documentation.
 
@@ -44,18 +44,18 @@ At a glance the repo contains:
 
 | Artifact | Count |
 | --- | --- |
-| Plugins | 16 |
-| Skills | 88 |
-| Slash commands | 14 |
+| Plugins | 17 |
+| Skills | 89 |
+| Slash commands | 15 |
 | Agents | 17 |
 
-(Skills + slash commands are often quoted together as **102** user-facing capabilities.)
+(Skills + slash commands are often quoted together as **104** user-facing capabilities.)
 
 ---
 
 ## Architecture diagram
 
-The map below groups the 16 plugins by role and shows the main dependencies
+The map below groups the 17 plugins by role and shows the main dependencies
 between them. Edges labelled with a count (e.g. `/verify ×70`) are **grep-derived
 counts of documented cross-references** in the repo — how often one plugin points
 users at another — not a runtime call graph. MCP servers are wired in
@@ -63,7 +63,7 @@ out-of-band by the developer, not declared in the marketplace manifest.
 
 ```mermaid
 flowchart TB
-  MF["marketplace.json · v0.50.1<br/>registers 16 plugins"]
+  MF["marketplace.json · v0.50.1<br/>registers 17 plugins"]
 
   subgraph HUBS["HUBS — high inbound reference count"]
     direction LR
@@ -81,6 +81,7 @@ flowchart TB
     ND[midnight-node]
     PS[proof-server]
     WA[midnight-wallet]
+    CAST[midnight-cast]
   end
 
   subgraph SCAF["SCAFFOLDING & CONSUMERS"]
@@ -100,6 +101,7 @@ flowchart TB
 
   WMCP(["MCP: midnight-wallet"])
   DMCP(["MCP: midnight-devnet"])
+  CMCP(["MCP: midnight-cast"])
 
   MF --> HUBS
   MF --> REF
@@ -113,6 +115,7 @@ flowchart TB
   SCAF -->|scaffold via template-engine| PKG
   WA -.backs.-> WMCP
   MT -.manages.-> DMCP
+  CAST -.backs.-> CMCP
 ```
 
 A fuller, interactive version of this diagram is maintained as a
@@ -125,7 +128,7 @@ A fuller, interactive version of this diagram is maintained as a
 ```
 midnight-expert/
 ├── .claude-plugin/
-│   └── marketplace.json        # root manifest — registers all 16 plugins
+│   └── marketplace.json        # root manifest — registers all 17 plugins
 ├── plugins/                    # one directory per plugin
 │   └── <plugin>/
 │       ├── .claude-plugin/
